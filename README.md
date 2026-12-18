@@ -5,12 +5,17 @@
 # Digital Thread
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+[![Website](https://img.shields.io/badge/Website-documentation-0b6e99.svg)](https://engineering-research-and-development.github.io/digital-thread/)
 
 **Digital Thread** is an open, modular platform for orchestrating the lifecycle of composite
 components across multi-partner industrial and aerospace value chains. It provides
 partner-scoped workflow execution, governed file exchange with classification-based access
 control, full provenance and lineage tracking (modeled on W3C PROV-O), and standards-based
 interoperability with AAS, DTDL and AutomationML.
+
+**Website and documentation:** <https://engineering-research-and-development.github.io/digital-thread/>
+covers use cases, architecture, data governance, the supported standards and the external API
+reference.
 
 ## Features
 
