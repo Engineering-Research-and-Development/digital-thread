@@ -1,0 +1,56 @@
+---
+title: Introduction
+description: What Digital Thread is, the problems it solves and how the documentation is organised.
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+**Digital Thread** is an open-source platform that orchestrates the lifecycle of a product across
+the organisations that contribute to it. It was designed for composite components in industrial and
+aerospace value chains, and it applies to any process in which several partners hand files over to
+each other and need to prove what happened.
+
+It combines four capabilities that are usually spread over separate tools:
+
+- **Orchestration.** A graphical editor models the process as a workflow of triggers, tasks and
+  gateways. Each task declares the files it needs and the files it must deliver, and the partners
+  responsible for it. Every run (an *iteration*) is pinned to an immutable version of the workflow.
+- **Governance.** Every file has one of five classification levels, decided by the workflow
+  designer. Reads are checked against a role × classification matrix and partner scope; anything
+  beyond it requires an approved, expiring access grant. Administrative actions, downloads and logins
+  are written to append-only audit logs.
+- **Traceability.** Each completed task links its outputs to its inputs and to the agent (person or
+  software) that produced them. The provenance of an iteration can be exported in the W3C PROV-O
+  vocabulary.
+- **Interoperability.** Workflows and iterations can be exported and imported as Asset
+  Administration Shell (AAS V3.0, JSON or AASX), DTDL v3 and AutomationML. Partner systems integrate
+  through an API-key REST API and webhooks.
+
+## Who it is for
+
+| Role | What they do |
+|---|---|
+| **SUPERADMIN** | Runs the installation: partners, users, data sources, global settings and audit. |
+| **OWNER** | Designs workflows, starts iterations and manages the products of their organisation. |
+| **OPERATOR** | Executes the tasks assigned to their organisation: claims them, uploads deliverables and completes them. |
+| **Partner systems** | Act on behalf of an OWNER or OPERATOR through the [External API](integration/external-api/). |
+
+See [Roles, partners and products](concepts/roles/) for the exact permissions.
+
+## How the documentation is organised
+
+<CardGrid>
+  <LinkCard title="Quick start" href="getting-started/" description="Run the platform locally with Docker Compose or with no external services." />
+  <LinkCard title="Concepts" href="concepts/workflows/" description="Workflows, versions, iterations, nodes and their file contract." />
+  <LinkCard title="Architecture" href="architecture/overview/" description="Components, modules, request pipeline and deployment options." />
+  <LinkCard title="Data governance" href="governance/classification/" description="Classification, access requests, provenance, audit and retention." />
+  <LinkCard title="Standards" href="standards/" description="How workflows map to AAS, IDTA submodels, DTDL and AutomationML." />
+  <LinkCard title="External API" href="integration/external-api/" description="Integrate partner systems with the API-key REST interface." />
+</CardGrid>
+
+## Open source
+
+Digital Thread is released under the
+[GNU Affero General Public License v3](https://www.gnu.org/licenses/agpl-3.0.html). The source code,
+issue tracker and release notes are on
+[GitHub](https://github.com/Engineering-Research-and-Development/digital-thread).

@@ -1,0 +1,108 @@
+---
+title: Architecture overview
+description: Components, backend modules, the request pipeline, events and the data model of Digital Thread.
+---
+
+import ArchitectureDiagram from '../../../../components/ArchitectureDiagram.astro'
+
+Digital Thread is a monorepo with two applications, a NestJS backend and a React single-page
+application, that rely on a relational database and an object store, plus optional infrastructure
+for scale-out, key management, single sign-on and AAS federation.
+
+<figure class="dt-figure">
+  <ArchitectureDiagram />
+  <figcaption>Logical architecture. Solid boxes are required, dashed boxes are optional.</figcaption>
+</figure>
+
+## Technology stack
+
+| Layer | Technology |
+|---|---|
+| Backend | NestJS 11 on Fastify, Prisma 6, TypeScript |
+| Frontend | React 19, Vite, TypeScript, Zustand stores, XYFlow graph editor, shadcn/ui on Tailwind CSS |
+| Database | PostgreSQL 16 in production; SQLite for local development |
+| Object storage | Local filesystem or MinIO / any S3-compatible store |
+| Events | In-process emitter, or Redis Pub/Sub across instances |
+| Optional | HashiCorp Vault, OpenID Connect identity provider, OpenTelemetry collector, AAS server and registry |
+
+## Backend modules
+
+| Module | Responsibility |
+|---|---|
+| **Auth** | Local login with JWT access and refresh tokens, OpenID Connect SSO, API keys, role and partner-scope guards. |
+| **Registries** | Partners, users, products and node templates. |
+| **Workflows** | Workflow definitions and their immutable versions. |
+| **Iterations and engine** | Iteration lifecycle, node state machine, gateway evaluation, restart, timeline. |
+| **Execution** | Dispatcher and handler framework for automatic tasks. |
+| **Files** | Uploads, classification, access checks, versions, storage abstraction, manifests. |
+| **Data sources and ingestion** | Connectors to external systems, input bindings, push ingestion and correlation. |
+| **Provenance and lineage** | Derivation graph between files and PROV-O export. |
+| **Governance** | File access requests, two-person approvals, signed manifests. |
+| **Compliance and change management** | Compliance reports, product passports, version comparison, change requests and non-conformances. |
+| **Standards** | AAS, DTDL and AutomationML importers, exporters and validators; AAS federation client. |
+| **Notifications** | Per-user subscriptions, e-mail and webhook delivery with retries. |
+| **Audit and retention** | Append-only audit logs, retention sweeps, GDPR export and erasure. |
+| **External API** | The API-key REST surface under `/api/v1/ext`. |
+| **Observability** | Prometheus metrics, OpenTelemetry tracing, health and readiness probes. |
+
+## Request pipeline
+
+Every route lives under `/api/v1`, except the `/health` and `/readiness` probes. A request passes
+through:
+
+1. **Authentication**: a global guard validates the JWT (or the API key on `/api/v1/ext`) and reloads
+   the user from the database, so a deactivated account or a changed role takes effect immediately.
+   Public routes opt out explicitly.
+2. **Role check**: routes that change data declare the roles allowed to call them.
+3. **Partner scope**: routes that address an iteration or a node verify, against the iteration's pinned
+   version, that the caller's partner may see or act on it. The check fails closed.
+4. **Validation**: request bodies are validated and transformed into typed objects.
+5. **Audit**: every successful `POST`, `PUT`, `PATCH` and `DELETE` is recorded in the append-only admin
+   audit log, with passwords and tokens masked.
+6. **Rate limiting**: a global per-IP limit protects the API.
+
+Errors are returned as JSON with `statusCode`, `message` and `error`. Unexpected errors never leak
+internal details.
+
+The internal API used by the web application and the external API used by partner systems share the
+same guards and services, so a rule enforced in one is enforced in the other.
+
+## Events
+
+Services publish domain events (node status, progress, logs, timeline entries, file uploads, access
+requests) to an event broker. The broker delivers them in-process and, when configured, through Redis
+Pub/Sub, so that any backend instance can serve a Server-Sent Events stream. The frontend applies the
+events to its stores to keep every open page current.
+
+## Data model
+
+The main entities, all stored in the relational database:
+
+| Entity | Notes |
+|---|---|
+| `Partner`, `User`, `Product`, `NodeTemplate` | Registries. |
+| `StateMachine`, `StateMachineVersion` | A workflow and its immutable snapshots. |
+| `Iteration`, `NodeRuntimeState`, `TimelineEvent` | Runtime of a workflow version. |
+| `FileRecord` | Metadata of a stored object: path, version, SHA-256 hash, classification, origin. |
+| `FileAccessRequest`, `ApprovalRequest` | Governance workflows. |
+| `ProvenanceAgent`, `LineageEdge` | Provenance graph. |
+| `AdminAuditLog`, `AccessLog`, `LoginAuditLog` | Append-only audit trail. |
+| `DataSource`, `InputBinding` | External data connectors. |
+| `NotificationSubscription`, `NotificationDelivery` | Notifications and their delivery history. |
+
+Structured content (node lists, edges, outputs, configuration) is stored as JSON text, which keeps the
+schema portable between PostgreSQL and SQLite. The append-only guarantees of the audit and provenance
+tables are enforced by **database triggers** in both dialects, not only by application code: see
+[Audit, retention and GDPR](../../governance/audit-retention/).
+
+## Frontend
+
+The single-page application is organised around:
+
+- an **authentication gate** that also completes the OpenID Connect flow;
+- **role-guarded routes**: dashboard, workflow library and editor, iteration list and detail, file
+  explorer, lineage and provenance views, products, governance, settings and profile;
+- **stores** that wrap a single API client with transparent token refresh and upload progress, and
+  apply Server-Sent Events to keep the views live;
+- the **graph editor** built on XYFlow, with the node palette, the properties panel (general, inputs,
+  outputs, partner, predecessors, work description) and import/export of AAS, DTDL and AutomationML.

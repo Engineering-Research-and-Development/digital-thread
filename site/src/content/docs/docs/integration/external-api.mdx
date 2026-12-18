@@ -1,0 +1,148 @@
+---
+title: External API guide
+description: Integrate partner systems with Digital Thread through the API-key REST interface.
+---
+
+import { Steps, LinkCard } from '@astrojs/starlight/components'
+
+The **External API** lets the systems of a partner (a PLM, an MES, a simulation pipeline, a test
+bench) take part in a workflow without a person in front of the web application: find the tasks
+assigned to the partner, download their inputs, upload the deliverables and complete them.
+
+It is a separate REST surface under `/api/v1/ext`, documented on its own and authenticated with an API
+key. It enforces exactly the same rules as the web application.
+
+<LinkCard
+  title="API reference"
+  href="../../api/external/"
+  description="Every operation with its parameters, request bodies, responses and generated code samples."
+/>
+
+The OpenAPI 3.0 document is also available for code generators and API clients:
+[`openapi/ext-api.json`](../../../openapi/ext-api.json).
+
+## Authentication
+
+Send the key in the `X-API-Key` header with every request:
+
+```bash
+curl -H "X-API-Key: $DT_API_KEY" https://dt.example.org/api/v1/ext/me
+```
+
+- A key belongs to one user and acts with that user's **role and partner**. Only active OWNER and
+  OPERATOR users can use keys.
+- Each user has one key. Generate it from the profile page or, with a logged-in session, with
+  `POST /api/v1/users/me/api-key`. The key is shown **once**; Digital Thread stores only its hash.
+- Generating a new key replaces the previous one; `DELETE /api/v1/users/me/api-key` revokes it.
+
+Treat the key like a password: keep it in a secret store and give each integration its own user.
+
+## What a key can do
+
+| Rule | Effect |
+|---|---|
+| Partner scope | Only iterations owned by the partner, or in which the partner is responsible for a node, are visible. |
+| Node responsibility | Claim, upload and complete only on nodes assigned to the partner. |
+| Classification | Files are listed and downloaded only when the [access matrix](../../governance/classification/) allows it. |
+| Audit | Every write is recorded in the admin audit log; every download in the access log. |
+
+## Typical flow
+
+<Steps>
+
+1. **Check the identity of the key.**
+
+   ```bash
+   curl -H "X-API-Key: $DT_API_KEY" https://dt.example.org/api/v1/ext/me
+   ```
+
+2. **Find running iterations.** Results are paginated (`page`, `limit` from 1 to 200, default 50) and
+   can be filtered by `status`, `productId` or `componentRef`.
+
+   ```bash
+   curl -H "X-API-Key: $DT_API_KEY" \
+     "https://dt.example.org/api/v1/ext/iterations?status=RUNNING&limit=20"
+   ```
+
+3. **List the nodes of an iteration.** Each node comes with its input/output contract and two flags:
+   `mine` (assigned to your partner) and `actionable` (you can work on it now).
+
+   ```bash
+   curl -H "X-API-Key: $DT_API_KEY" \
+     https://dt.example.org/api/v1/ext/iterations/$ITERATION_ID/nodes
+   ```
+
+4. **Claim the task.** A `PENDING` node becomes `RUNNING`.
+
+   ```bash
+   curl -X POST -H "X-API-Key: $DT_API_KEY" \
+     https://dt.example.org/api/v1/ext/iterations/$ITERATION_ID/nodes/$NODE_ID/claim
+   ```
+
+5. **Download the inputs.** List the files you may read, then fetch their content. The
+   `X-Content-SHA256` response header carries the hash of the file.
+
+   ```bash
+   curl -H "X-API-Key: $DT_API_KEY" \
+     https://dt.example.org/api/v1/ext/iterations/$ITERATION_ID/files
+   curl -H "X-API-Key: $DT_API_KEY" -OJ \
+     https://dt.example.org/api/v1/ext/files/$FILE_ID/content
+   ```
+
+6. **Upload each deliverable** to its output, base64-encoded. The classification is taken from the
+   workflow definition.
+
+   ```bash
+   curl -X POST -H "X-API-Key: $DT_API_KEY" -H "Content-Type: application/json" \
+     -d "{\"outputId\":\"report\",\"filename\":\"report.pdf\",\"contentType\":\"application/pdf\",\"contentBase64\":\"$(base64 -w0 report.pdf)\"}" \
+     https://dt.example.org/api/v1/ext/iterations/$ITERATION_ID/nodes/$NODE_ID/files
+   ```
+
+7. **Complete the task.** Completion is refused while a required output has no file. The workflow then
+   advances and the next partners are notified.
+
+   ```bash
+   curl -X POST -H "X-API-Key: $DT_API_KEY" \
+     https://dt.example.org/api/v1/ext/iterations/$ITERATION_ID/nodes/$NODE_ID/complete
+   ```
+
+</Steps>
+
+## Operations
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/ext/me` | Role and partner of the key owner |
+| `GET` | `/ext/iterations` | Iterations visible to your partner |
+| `GET` | `/ext/iterations/{id}` | One iteration, with its pinned workflow and node states |
+| `GET` | `/ext/iterations/{id}/nodes` | Nodes with their contract and `mine` / `actionable` flags |
+| `GET` | `/ext/iterations/{id}/timeline` | Timeline of the iteration |
+| `GET` | `/ext/iterations/{id}/files` | Files of the iteration you may read |
+| `GET` | `/ext/files/{fileId}` | File metadata |
+| `GET` | `/ext/files/{fileId}/content` | File content |
+| `POST` | `/ext/iterations/{id}/nodes/{nodeId}/files` | Upload to a node output |
+| `POST` | `/ext/iterations/{id}/nodes/{nodeId}/claim` | Claim a `PENDING` node |
+| `POST` | `/ext/iterations/{id}/nodes/{nodeId}/complete` | Complete a `RUNNING` node |
+
+All paths are relative to `/api/v1`.
+
+## Limits and errors
+
+- Uploads are limited to 32 MB of decoded content by default; larger files return `413`.
+- A global per-IP rate limit applies (120 requests per minute by default); when exceeded, the API
+  returns `429`.
+- Errors are JSON objects with `statusCode`, `message` and `error`:
+
+| Status | Typical cause |
+|---|---|
+| `400` | Invalid body or parameters, file type not accepted by the output, node not in the right state. |
+| `401` | Missing, invalid or revoked API key, or inactive user. |
+| `403` | The iteration, node or file is outside your partner's scope or clearance. |
+| `404` | Unknown iteration, node or file. |
+| `413` | Upload too large. |
+| `429` | Rate limit exceeded. |
+
+## Being notified instead of polling
+
+Rather than polling for actionable tasks, subscribe a webhook to `node.actionable` events: see
+[Notifications and webhooks](../notifications/).

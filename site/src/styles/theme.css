@@ -1,0 +1,99 @@
+/* Digital Thread brand colours, taken from the logo (cyan → blue gradient, navy wordmark). */
+:root {
+  --dt-navy: #0d1b3e;
+  --dt-navy-2: #132a57;
+  --dt-blue: #1789c4;
+  --dt-cyan: #3cc8e6;
+  --dt-cyan-light: #a7e8f5;
+
+  --sl-font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Dark theme (Starlight default) */
+  --sl-color-accent-low: #0b2e45;
+  --sl-color-accent: #2bb4e0;
+  --sl-color-accent-high: #c4f0fb;
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #eaf1fb;
+  --sl-color-gray-2: #c3cee0;
+  --sl-color-gray-3: #8a9bb8;
+  --sl-color-gray-4: #556687;
+  --sl-color-gray-5: #344565;
+  --sl-color-gray-6: #1b2a48;
+  --sl-color-black: #0b1630;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #d3f1fa;
+  --sl-color-accent: #0a76ad;
+  --sl-color-accent-high: #0b3552;
+  --sl-color-white: #0d1b3e;
+  --sl-color-gray-1: #182746;
+  --sl-color-gray-2: #2b3b5c;
+  --sl-color-gray-3: #4c5d7e;
+  --sl-color-gray-4: #7f8ea9;
+  --sl-color-gray-5: #c0cada;
+  --sl-color-gray-6: #e8eef6;
+  --sl-color-gray-7: #f4f7fb;
+  --sl-color-black: #ffffff;
+}
+
+/* Header logo: the infinity mark next to the site title */
+.site-title img {
+  height: 1.9rem;
+  width: auto;
+}
+
+/* Small status badges used in tables: <span class="dt-badge ok">Available</span> */
+.dt-badge {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.dt-badge.ok {
+  background: color-mix(in srgb, #16a34a 16%, transparent);
+  color: #15803d;
+  border-color: color-mix(in srgb, #16a34a 35%, transparent);
+}
+.dt-badge.wip {
+  background: color-mix(in srgb, #eab308 18%, transparent);
+  color: #a16207;
+  border-color: color-mix(in srgb, #eab308 40%, transparent);
+}
+.dt-badge.api {
+  background: color-mix(in srgb, #0ea5e9 15%, transparent);
+  color: #0369a1;
+  border-color: color-mix(in srgb, #0ea5e9 35%, transparent);
+}
+.dt-badge.planned {
+  background: color-mix(in srgb, #64748b 15%, transparent);
+  color: #475569;
+  border-color: color-mix(in srgb, #64748b 35%, transparent);
+}
+:root:not([data-theme='light']) .dt-badge.ok { color: #4ade80; }
+:root:not([data-theme='light']) .dt-badge.wip { color: #facc15; }
+:root:not([data-theme='light']) .dt-badge.api { color: #7dd3fc; }
+:root:not([data-theme='light']) .dt-badge.planned { color: #cbd5e1; }
+
+/* Diagrams embedded in docs pages */
+.dt-figure {
+  margin-block: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.75rem;
+  background: var(--sl-color-gray-7, var(--sl-color-black));
+}
+.dt-figure svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.dt-figure figcaption {
+  margin-top: 0.5rem;
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-gray-3);
+  text-align: center;
+}

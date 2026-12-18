@@ -65,6 +65,7 @@ Monorepo layout:
 digital-thread/
 ├─ backend/    NestJS API, Prisma schema/migrations, seed & migration scripts
 ├─ frontend/   React SPA
+├─ site/       Public website and documentation (Astro + Starlight, GitHub Pages)
 └─ scripts/    Repo-level utility scripts (database provider switcher)
 ```
 
@@ -374,6 +375,32 @@ Prometheus metrics are always exposed at `GET /api/v1/metrics` — no configurat
 
 All internal API routes are served under the `/api/v1` prefix (health and readiness excluded).
 
+## Project website
+
+The public website and documentation live in `site/` (Astro + Starlight) and are published at
+**https://engineering-research-and-development.github.io/digital-thread/** by the
+`.github/workflows/pages.yml` workflow on every push to `main` that touches `site/`. The repository
+setting *Pages → Build and deployment → Source* must be set to **GitHub Actions**. The site needs
+**Node.js 22.23 or later**.
+
+```bash
+cd site
+npm install
+npm run dev        # http://localhost:4321/digital-thread/
+npm run build      # static output in site/dist
+```
+
+The External API reference on the site is generated from `site/public/openapi/ext-api.json`.
+Regenerate it whenever the `/api/v1/ext` surface changes, and commit the result:
+
+```bash
+cd backend
+npm run openapi:export   # writes ../site/public/openapi/ext-api.json, no database needed
+```
+
+To serve the site from a custom domain, set `SITE_URL` (for example `https://dt.example.org`) and
+`SITE_BASE=/` in the workflow's build step. Content guidelines are in `site/README.md`.
+
 ## Development
 
 Contributions follow the spec-driven workflow described in [CONTRIBUTING.md](CONTRIBUTING.md):
@@ -424,11 +451,14 @@ digital-thread/
 │  │  └─ common/            Observability, resilience, security
 │  ├─ prisma/               Schema, PostgreSQL migrations, SQLite trigger script
 │  └─ scripts/              Seed and one-shot migration/backfill scripts
-└─ frontend/                 React 19 + Vite 7 SPA (port 5173)
-   └─ src/
-      ├─ pages/ components/  Routed views, editor canvas, previews, uploads
-      ├─ stores/             Zustand stores (API-backed)
-      └─ hooks/ lib/ types/ data/
+├─ frontend/                 React 19 + Vite 7 SPA (port 5173)
+│  └─ src/
+│     ├─ pages/ components/  Routed views, editor canvas, previews, uploads
+│     ├─ stores/             Zustand stores (API-backed)
+│     └─ hooks/ lib/ types/ data/
+└─ site/                     Public website and docs (Astro + Starlight, GitHub Pages)
+   ├─ src/pages/             Landing page
+   └─ src/content/docs/      Documentation pages
 ```
 
 ## License

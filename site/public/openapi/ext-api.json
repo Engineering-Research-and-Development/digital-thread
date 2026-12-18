@@ -1,0 +1,468 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/ext/me": {
+      "get": {
+        "operationId": "ExtApiController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Identity of the API key owner (role + partner)",
+        "tags": [
+          "external"
+        ]
+      }
+    },
+    "/api/v1/ext/iterations": {
+      "get": {
+        "operationId": "ExtApiController_listIterations",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Filter by status",
+            "schema": {
+              "enum": [
+                "DRAFT",
+                "RUNNING",
+                "COMPLETED",
+                "FAILED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "productId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by linked Product id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "componentRef",
+            "required": false,
+            "in": "query",
+            "description": "Filter by the iteration's component reference (URN, exact match)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based page number (default 1)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Page size (1–200, default 50)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "List iterations you can act on (partner-scoped)",
+        "tags": [
+          "external"
+        ]
+      }
+    },
+    "/api/v1/ext/iterations/{id}": {
+      "get": {
+        "operationId": "ExtApiController_getIteration",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Get a single iteration by id (frozen workflow + node states)",
+        "tags": [
+          "external"
+        ]
+      }
+    },
+    "/api/v1/ext/iterations/{id}/nodes": {
+      "get": {
+        "operationId": "ExtApiController_nodes",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Nodes of an iteration with their input/output contract and an 'actionable' flag",
+        "tags": [
+          "external"
+        ]
+      }
+    },
+    "/api/v1/ext/iterations/{id}/timeline": {
+      "get": {
+        "operationId": "ExtApiController_timeline",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Timeline (audit trail) of an iteration",
+        "tags": [
+          "external"
+        ]
+      }
+    },
+    "/api/v1/ext/iterations/{id}/files": {
+      "get": {
+        "operationId": "ExtApiController_files_",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "List files of an iteration you are allowed to read",
+        "tags": [
+          "external"
+        ]
+      }
+    },
+    "/api/v1/ext/files/{fileId}": {
+      "get": {
+        "operationId": "ExtApiController_fileMeta",
+        "parameters": [
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "File metadata (if you are allowed to read it)",
+        "tags": [
+          "external"
+        ]
+      }
+    },
+    "/api/v1/ext/files/{fileId}/content": {
+      "get": {
+        "operationId": "ExtApiController_fileContent",
+        "parameters": [
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Download file content (permission-gated, audited)",
+        "tags": [
+          "external"
+        ]
+      }
+    },
+    "/api/v1/ext/iterations/{id}/nodes/{nodeId}/files": {
+      "post": {
+        "operationId": "ExtApiController_upload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "nodeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtUploadFileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Upload a file to a node output your partner is responsible for and the iteration is awaiting",
+        "tags": [
+          "external"
+        ]
+      }
+    },
+    "/api/v1/ext/iterations/{id}/nodes/{nodeId}/claim": {
+      "post": {
+        "operationId": "ExtApiController_claim",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "nodeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Claim a PENDING node (→ RUNNING)",
+        "tags": [
+          "external"
+        ]
+      }
+    },
+    "/api/v1/ext/iterations/{id}/nodes/{nodeId}/complete": {
+      "post": {
+        "operationId": "ExtApiController_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "nodeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Complete a RUNNING node (advances the workflow)",
+        "tags": [
+          "external"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Digital Thread — External API",
+    "description": "API-key-authenticated REST API for OPERATOR/OWNER systems to drive their iterations. Authenticate every request with the `X-API-Key` header (generate the key in your Profile). All endpoints are scoped to your partner permissions.",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    },
+    "schemas": {
+      "ExtUploadFileDto": {
+        "type": "object",
+        "properties": {
+          "outputId": {
+            "type": "string",
+            "description": "Target output slot id; defaults to the node's 'default' output"
+          },
+          "filename": {
+            "type": "string",
+            "description": "File name (with extension)"
+          },
+          "contentType": {
+            "type": "string",
+            "description": "MIME type; defaults to application/octet-stream"
+          },
+          "contentBase64": {
+            "type": "string",
+            "description": "File content, Base64-encoded"
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "PUBLIC",
+              "INTERNAL",
+              "PARTNER",
+              "CONFIDENTIAL",
+              "RESTRICTED"
+            ],
+            "description": "Suggested classification (the server may override from the node-def default)"
+          }
+        },
+        "required": [
+          "filename",
+          "contentBase64"
+        ]
+      }
+    }
+  }
+}

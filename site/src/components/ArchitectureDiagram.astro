@@ -1,0 +1,173 @@
+---
+/**
+ * Logical architecture of Digital Thread. Colours follow the Starlight theme
+ * variables when rendered in the docs and fall back to the light palette on
+ * the landing page.
+ */
+const clients = [
+  { x: 40, title: 'Web application', sub: 'React SPA · editor · dashboards' },
+  { x: 345, title: 'Partner systems', sub: 'External REST API · X-API-Key' },
+  { x: 650, title: 'Subscribers', sub: 'Webhooks (HMAC) · e-mail' },
+]
+const modules = [
+  ['Auth & RBAC', 'JWT · OIDC SSO · API keys · scope'],
+  ['Workflow engine', 'Versions · gateways · node lifecycle'],
+  ['Live events', 'Server-Sent Events · Redis fan-out'],
+  ['Files & classification', '5 levels · access grants · SHA-256'],
+  ['Provenance & lineage', 'W3C PROV-O · Turtle export'],
+  ['Governance & audit', 'Append-only logs · retention · GDPR'],
+  ['Standards', 'AAS · AASX · DTDL · AutomationML'],
+  ['Data sources & ingestion', 'HTTP · SQL · push events'],
+  ['Notifications', 'E-mail · webhooks · history'],
+]
+const infra = [
+  { title: 'PostgreSQL', sub: 'required' },
+  { title: 'Object storage', sub: 'filesystem or MinIO/S3' },
+  { title: 'Redis', sub: 'optional · scale-out' },
+  { title: 'Vault', sub: 'optional · keys' },
+  { title: 'OIDC IdP', sub: 'optional · SSO' },
+  { title: 'AAS registry', sub: 'optional · federation' },
+]
+const infraW = 135
+const infraGap = 14
+---
+
+<svg class="ad" viewBox="0 0 960 540" role="img" aria-labelledby="ad-title">
+  <title id="ad-title">
+    Digital Thread architecture: the web application, partner systems and notification subscribers
+    talk to a NestJS backend made of nine modules, which relies on PostgreSQL and object storage, and
+    optionally on Redis, Vault, an OIDC identity provider and an AAS registry.
+  </title>
+  <defs>
+    <marker id="ad-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" class="ad-arrowhead"></path>
+    </marker>
+  </defs>
+
+  {
+    clients.map((c) => (
+      <g>
+        <rect x={c.x} y="20" width="270" height="70" rx="12" class="ad-client" />
+        <text x={c.x + 135} y="49" text-anchor="middle" class="ad-title">{c.title}</text>
+        <text x={c.x + 135} y="70" text-anchor="middle" class="ad-sub">{c.sub}</text>
+      </g>
+    ))
+  }
+
+  <line x1="175" y1="92" x2="175" y2="146" class="ad-line" marker-end="url(#ad-arrow)" marker-start="url(#ad-arrow)"></line>
+  <text x="185" y="123" class="ad-label">REST /api/v1 · SSE</text>
+  <line x1="480" y1="92" x2="480" y2="146" class="ad-line" marker-end="url(#ad-arrow)" marker-start="url(#ad-arrow)"></line>
+  <text x="490" y="123" class="ad-label">REST /api/v1/ext</text>
+  <line x1="785" y1="146" x2="785" y2="92" class="ad-line" marker-end="url(#ad-arrow)"></line>
+  <text x="795" y="123" class="ad-label">events</text>
+
+  <rect x="40" y="148" width="880" height="252" rx="16" class="ad-backend"></rect>
+  <text x="62" y="176" class="ad-backend-title">Digital Thread backend</text>
+  <text x="898" y="176" text-anchor="end" class="ad-sub">NestJS · Fastify · Prisma</text>
+
+  {
+    modules.map(([title, sub], i) => {
+      const col = i % 3
+      const row = Math.floor(i / 3)
+      const x = 62 + col * 285
+      const y = 192 + row * 68
+      return (
+        <g>
+          <rect x={x} y={y} width="266" height="56" rx="10" class="ad-module" />
+          <text x={x + 14} y={y + 23} class="ad-title ad-module-title">{title}</text>
+          <text x={x + 14} y={y + 42} class="ad-sub">{sub}</text>
+        </g>
+      )
+    })
+  }
+
+  {
+    infra.map((b, i) => {
+      const x = 40 + i * (infraW + infraGap)
+      const cx = x + infraW / 2
+      return (
+        <g>
+          <line x1={cx} y1="402" x2={cx} y2="446" class="ad-line ad-line-soft" marker-end="url(#ad-arrow)" />
+          <rect x={x} y="448" width={infraW} height="66" rx="12" class:list={['ad-infra', { 'ad-required': i < 2 }]} />
+          <text x={cx} y="476" text-anchor="middle" class="ad-title">{b.title}</text>
+          <text x={cx} y="497" text-anchor="middle" class="ad-sub ad-small">{b.sub}</text>
+        </g>
+      )
+    })
+  }
+</svg>
+
+<style>
+  .ad {
+    --ad-surface: var(--sl-color-gray-6, #eef3f9);
+    --ad-surface-2: var(--sl-color-black, #ffffff);
+    --ad-text: var(--sl-color-white, #0d1b3e);
+    --ad-muted: var(--sl-color-gray-3, #4c5d7e);
+    --ad-border: var(--sl-color-gray-5, #c0cada);
+    --ad-accent: var(--sl-color-accent, #0a76ad);
+    width: 100%;
+    height: auto;
+    display: block;
+    font-family: var(--sl-font, var(--font-sans, system-ui, sans-serif));
+  }
+  .ad-client {
+    fill: var(--ad-surface-2);
+    stroke: var(--ad-border);
+    stroke-width: 1.5;
+  }
+  .ad-backend {
+    fill: color-mix(in srgb, var(--ad-accent) 7%, var(--ad-surface-2));
+    stroke: var(--ad-accent);
+    stroke-width: 1.5;
+  }
+  .ad-module {
+    fill: var(--ad-surface-2);
+    stroke: color-mix(in srgb, var(--ad-accent) 35%, var(--ad-border));
+  }
+  .ad-infra {
+    fill: var(--ad-surface);
+    stroke: var(--ad-border);
+    stroke-dasharray: 5 4;
+  }
+  .ad-infra.ad-required {
+    stroke-dasharray: none;
+    stroke: var(--ad-accent);
+  }
+  .ad-title {
+    font-size: 15px;
+    font-weight: 650;
+    fill: var(--ad-text);
+  }
+  .ad-module-title {
+    font-size: 14.5px;
+  }
+  .ad-backend-title {
+    font-size: 16px;
+    font-weight: 750;
+    fill: var(--ad-accent);
+  }
+  .ad-sub {
+    font-size: 12.5px;
+    fill: var(--ad-muted);
+  }
+  .ad-small {
+    font-size: 11.5px;
+  }
+  .ad-label {
+    font-size: 12px;
+    font-weight: 600;
+    fill: var(--ad-muted);
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  }
+  .ad-line {
+    stroke: var(--ad-accent);
+    stroke-width: 1.8;
+  }
+  .ad-line-soft {
+    stroke: var(--ad-muted);
+    stroke-width: 1.4;
+  }
+  .ad-arrowhead {
+    fill: var(--ad-accent);
+  }
+</style>

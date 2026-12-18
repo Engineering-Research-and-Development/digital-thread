@@ -1,0 +1,1304 @@
+---
+import '@fontsource-variable/inter'
+import { Image } from 'astro:assets'
+import Icon, { type IconName } from '../components/Icon.astro'
+import HeroGraphic from '../components/HeroGraphic.astro'
+import ArchitectureDiagram from '../components/ArchitectureDiagram.astro'
+import FundingNote from '../components/FundingNote.astro'
+import logoOnDark from '../assets/brand/logo-on-dark.png'
+import markOnLight from '../assets/brand/mark-on-light.png'
+import { projects } from '../data/projects'
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+const to = (path: string) => `${base}/${path.replace(/^\//, '')}`
+const repo = 'https://github.com/Engineering-Research-and-Development/digital-thread'
+const site = Astro.site ? new URL(Astro.site).origin : ''
+
+const title = 'Digital Thread · Governed multi-partner workflows for manufacturing'
+const description =
+  'Open-source platform to design cross-company workflows, run them with partner-scoped permissions, exchange classified files and keep a W3C PROV-O audit trail, with AAS, DTDL and AutomationML interoperability.'
+
+const pillars: { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: 'workflow',
+    title: 'Orchestrate',
+    text: 'Model the hand-offs between organisations as a versioned workflow and run each step under the partner responsible for it.',
+  },
+  {
+    icon: 'shield',
+    title: 'Govern',
+    text: 'Every file carries one of five classification levels. Access outside the matrix goes through time-limited, audited grants.',
+  },
+  {
+    icon: 'lineage',
+    title: 'Trace',
+    text: 'Each output is linked to the inputs, people and software that produced it, exportable as W3C PROV-O.',
+  },
+  {
+    icon: 'layers',
+    title: 'Interoperate',
+    text: 'Exchange workflows and executions as Asset Administration Shell, DTDL or AutomationML, and integrate through a REST API.',
+  },
+]
+
+const features: { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: 'workflow',
+    title: 'Graphical workflow editor',
+    text: 'Drag-and-drop triggers, tasks and AND/OR gateways. Each task declares the files it needs and the files it must deliver.',
+  },
+  {
+    icon: 'versions',
+    title: 'Immutable versions',
+    text: 'Running iterations are pinned to a frozen snapshot of the workflow. Editing never changes what is already in flight.',
+  },
+  {
+    icon: 'partners',
+    title: 'Partner-scoped execution',
+    text: 'Three roles and per-partner row scoping: operators see only the iterations they take part in and act only on the steps assigned to their organisation.',
+  },
+  {
+    icon: 'lock',
+    title: 'Classified file exchange',
+    text: 'PUBLIC to RESTRICTED. The classification is set by the workflow designer, not by the uploader, and checked on every read.',
+  },
+  {
+    icon: 'lineage',
+    title: 'Provenance and lineage',
+    text: 'Derivation graphs between files, handler and user agents, SHA-256 hashes and an iteration manifest.',
+  },
+  {
+    icon: 'layers',
+    title: 'Standards-based exchange',
+    text: 'AAS V3.0 environments and AASX packages with IDTA submodels, DTDL v3 interfaces and AutomationML (CAEX 3.0).',
+  },
+  {
+    icon: 'live',
+    title: 'Live collaboration',
+    text: 'Status changes, uploads and access decisions stream to every open browser through Server-Sent Events.',
+  },
+  {
+    icon: 'plug',
+    title: 'API and webhooks',
+    text: 'An API-key REST surface lets partner systems claim tasks and deliver files; webhooks with HMAC signatures notify external tools.',
+  },
+  {
+    icon: 'server',
+    title: 'Self-hosted, open source',
+    text: 'AGPL-3.0. PostgreSQL, filesystem or S3-compatible storage, optional Redis, Vault and OpenID Connect single sign-on.',
+  },
+]
+
+const steps = [
+  {
+    title: 'Model',
+    text: 'Draw the workflow, declare inputs, outputs and their classification, and assign each task to one or more partners.',
+  },
+  {
+    title: 'Run',
+    text: 'Start an iteration. Tasks become actionable as their predecessors finish; partners claim them and upload deliverables.',
+  },
+  {
+    title: 'Exchange',
+    text: 'Outputs flow to the next steps automatically. Anything above a partner’s clearance needs an approved, expiring grant.',
+  },
+  {
+    title: 'Prove',
+    text: 'Inspect the timeline and lineage, export PROV-O, and hand over the execution as an Asset Administration Shell.',
+  },
+]
+
+const useCases: { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: 'factory',
+    title: 'Cross-company product development',
+    text: 'Design, simulation, manufacturing and testing handed over between organisations, each step owned by the partner that performs it.',
+  },
+  {
+    icon: 'lock',
+    title: 'IP-aware supply-chain exchange',
+    text: 'Share exactly what the next step needs. Confidential models stay confidential unless their owner grants time-boxed access.',
+  },
+  {
+    icon: 'award',
+    title: 'Quality and certification evidence',
+    text: 'Append-only audit logs, content hashes and a provenance graph that shows which inputs produced each deliverable.',
+  },
+  {
+    icon: 'box',
+    title: 'Digital twins and data spaces',
+    text: 'Publish workflows and executions as Asset Administration Shells and register them with AAS servers and registries.',
+  },
+  {
+    icon: 'clipboard',
+    title: 'Manufacturing work descriptions',
+    text: 'Describe each task with ISA-95 work-master data (personnel, equipment, material, parameters) and export it as an IDTA submodel.',
+  },
+  {
+    icon: 'flask',
+    title: 'Research and innovation pilots',
+    text: 'A self-hosted, open platform that consortia can run for collaborative pilots without locking their data into a vendor cloud.',
+  },
+]
+
+const standards: { name: string; body: string; text: string; support: string }[] = [
+  {
+    name: 'Asset Administration Shell',
+    body: 'IEC 63278 · AAS V3.0',
+    text: 'Workflow and iteration shells as JSON environments or AASX packages, with import and validation.',
+    support: 'Import · Export',
+  },
+  {
+    name: 'IDTA submodel templates',
+    body: 'IDTA 02006 · 02003 · 02004 · 02100',
+    text: 'Digital Nameplate, Technical Data, Handover Documentation and the draft Manufacturing Work Description.',
+    support: 'Export',
+  },
+  {
+    name: 'DTDL',
+    body: 'Digital Twins Definition Language v3',
+    text: 'Workflows as interfaces and components, iterations as twin instances.',
+    support: 'Import · Export',
+  },
+  {
+    name: 'AutomationML',
+    body: 'IEC 62714 · CAEX 3.0',
+    text: 'Nodes as system-unit classes, file contracts as external interfaces, edges as internal links.',
+    support: 'Import · Export',
+  },
+  {
+    name: 'W3C PROV-O',
+    body: 'Provenance ontology',
+    text: 'Entities, activities and agents of an iteration, serialised as Turtle.',
+    support: 'Export',
+  },
+  {
+    name: 'ISA-95 work master',
+    body: 'IEC 62264',
+    text: 'Hierarchy scope, work type, duration, parameters and resource specifications per task.',
+    support: 'Model',
+  },
+  {
+    name: 'OpenAPI 3',
+    body: 'REST interface description',
+    text: 'Machine-readable contract of the internal and external APIs.',
+    support: 'Published',
+  },
+  {
+    name: 'OpenID Connect',
+    body: 'OAuth 2.0 · PKCE',
+    text: 'Single sign-on with role and partner mapping from identity-provider claims.',
+    support: 'Integration',
+  },
+]
+
+const stats = [
+  { value: '3', label: 'roles with partner-level scoping' },
+  { value: '5', label: 'file classification levels' },
+  { value: '4', label: 'exchange formats: AAS, AASX, DTDL, AML' },
+  { value: '100%', label: 'open source, AGPL-3.0' },
+]
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={to('favicon.png')} type="image/png" />
+    <link rel="apple-touch-icon" href={to('apple-touch-icon.png')} />
+    <link rel="canonical" href={`${site}${to('')}`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={`${site}${to('og-image.png')}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0d1b3e" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav" id="top">
+      <div class="container nav-inner">
+        <a class="brand" href={to('')} aria-label="Digital Thread home">
+          <Image src={markOnLight} alt="" height={30} width={Math.round((30 * markOnLight.width) / markOnLight.height)} />
+          <span>Digital Thread</span>
+        </a>
+        <nav aria-label="Main">
+          <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#use-cases">Use cases</a></li>
+            <li><a href="#standards">Standards</a></li>
+            <li><a href="#architecture">Architecture</a></li>
+            <li><a href="#projects">Projects</a></li>
+          </ul>
+        </nav>
+        <div class="nav-actions">
+          <a class="btn btn-ghost" href={to('docs/')}>Docs</a>
+          <a class="btn btn-ghost hide-sm" href={to('docs/api/external/')}>API</a>
+          <a class="btn btn-dark" href={repo}>GitHub</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Open source · self-hosted · AGPL-3.0</p>
+            <h1>
+              One governed thread through every <span class="grad">partner, file and decision</span>
+            </h1>
+            <p class="lead">
+              Digital Thread is an open platform for multi-partner manufacturing workflows. Design the
+              process once, let each organisation execute its own steps, exchange classified files with
+              confidence, and prove where every deliverable came from.
+            </p>
+            <div class="hero-cta">
+              <a class="btn btn-primary btn-lg" href={to('docs/')}>
+                Read the documentation <Icon name="arrowRight" size={18} />
+              </a>
+              <a class="btn btn-outline-light btn-lg" href={repo}>View on GitHub</a>
+            </div>
+            <ul class="hero-tags" aria-label="Highlights">
+              <li>AAS · DTDL · AutomationML</li>
+              <li>W3C PROV-O</li>
+              <li>REST API + webhooks</li>
+            </ul>
+          </div>
+          <div class="hero-visual">
+            <HeroGraphic />
+          </div>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Key figures">
+        <div class="container stats-grid">
+          {
+            stats.map((s) => (
+              <div class="stat">
+                <span class="stat-value">{s.value}</span>
+                <span class="stat-label">{s.label}</span>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="section" id="why">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">Why a digital thread</p>
+            <h2>Multi-partner engineering breaks at the hand-offs</h2>
+            <p class="section-lead">
+              Files travel by e-mail and shared drives, nobody can say which input produced which output,
+              and every organisation speaks a different format. Digital Thread turns those hand-offs into
+              a governed, traceable process built on four pillars.
+            </p>
+          </div>
+          <div class="pillars">
+            {
+              pillars.map((p) => (
+                <article class="pillar">
+                  <span class="pillar-icon">
+                    <Icon name={p.icon} size={26} />
+                  </span>
+                  <h3>{p.title}</h3>
+                  <p>{p.text}</p>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="features">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">Features</p>
+            <h2>Everything a cross-company workflow needs</h2>
+            <p class="section-lead">
+              From the editor to the audit trail, the platform covers the full lifecycle of a collaborative
+              process, with the same rules enforced in the user interface and in the API.
+            </p>
+          </div>
+          <div class="cards cards-3">
+            {
+              features.map((f) => (
+                <article class="card">
+                  <span class="card-icon">
+                    <Icon name={f.icon} size={22} />
+                  </span>
+                  <h3>{f.title}</h3>
+                  <p>{f.text}</p>
+                </article>
+              ))
+            }
+          </div>
+          <p class="more">
+            <a href={to('docs/feature-status/')}>See the full feature list and status <Icon name="arrowRight" size={16} /></a>
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="how">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">How it works</p>
+            <h2>From a drawing to a provable result in four steps</h2>
+          </div>
+          <ol class="steps">
+            {
+              steps.map((s, i) => (
+                <li class="step">
+                  <span class="step-num">{i + 1}</span>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </section>
+
+      <section class="section section-dark" id="use-cases">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker kicker-light">Use cases</p>
+            <h2>Built for value chains where trust is not optional</h2>
+            <p class="section-lead">
+              Designed for composite and aerospace manufacturing, and applicable wherever several
+              organisations contribute to the same product.
+            </p>
+          </div>
+          <div class="cards cards-3">
+            {
+              useCases.map((u) => (
+                <article class="card card-dark">
+                  <span class="card-icon card-icon-dark">
+                    <Icon name={u.icon} size={22} />
+                  </span>
+                  <h3>{u.title}</h3>
+                  <p>{u.text}</p>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="standards">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">Standards</p>
+            <h2>Speaks the languages of Industry 4.0</h2>
+            <p class="section-lead">
+              Interoperability is built in, not bolted on: the same workflow can be exported, validated and
+              imported again through open specifications.
+            </p>
+          </div>
+          <div class="std-grid">
+            {
+              standards.map((s) => (
+                <article class="std">
+                  <div class="std-top">
+                    <h3>{s.name}</h3>
+                    <span class="std-support">{s.support}</span>
+                  </div>
+                  <p class="std-body">{s.body}</p>
+                  <p>{s.text}</p>
+                </article>
+              ))
+            }
+          </div>
+          <p class="more">
+            <a href={to('docs/standards/')}>How each standard is mapped <Icon name="arrowRight" size={16} /></a>
+          </p>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="architecture">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">Architecture</p>
+            <h2>A modular backend on proven open-source building blocks</h2>
+            <p class="section-lead">
+              A NestJS API on Fastify with Prisma, a React single-page application with a graph editor, and
+              infrastructure you already know. Everything runs on a laptop with Docker Compose, or SQLite and
+              the local filesystem with no external services at all.
+            </p>
+          </div>
+          <div class="arch">
+            <ArchitectureDiagram />
+          </div>
+          <ul class="chips" aria-label="Technology stack">
+            {
+              ['NestJS 11', 'Fastify', 'Prisma 6', 'PostgreSQL 16', 'React 19', 'Vite', 'XYFlow', 'Zustand', 'MinIO / S3', 'Redis', 'HashiCorp Vault', 'OpenTelemetry', 'Prometheus'].map(
+                (t) => <li>{t}</li>,
+              )
+            }
+          </ul>
+          <p class="more">
+            <a href={to('docs/architecture/overview/')}>Explore the architecture <Icon name="arrowRight" size={16} /></a>
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="projects">
+        <div class="container">
+          <div class="section-head">
+            <p class="kicker">Projects</p>
+            <h2>Where Digital Thread is used</h2>
+          </div>
+          <div class="projects">
+            {
+              projects.map((p) => (
+                <a class="project" href={p.url} rel="noopener">
+                  <Image src={p.logo} alt={`${p.name} logo`} width={320} class="project-logo" />
+                  <div>
+                    <h3>
+                      {p.name} <Icon name="external" size={16} />
+                    </h3>
+                    <p>{p.description}</p>
+                  </div>
+                </a>
+              ))
+            }
+            <a class="project project-cta" href={`${repo}/issues`} rel="noopener">
+              <span class="card-icon">
+                <Icon name="share" size={22} />
+              </span>
+              <div>
+                <h3>Using Digital Thread?</h3>
+                <p>Tell us about your project and we will add it here. Open an issue on GitHub.</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="cta">
+        <div class="container cta-inner">
+          <div>
+            <h2>Run it on your own infrastructure today</h2>
+            <p>
+              Clone the repository, start the stack with Docker Compose and open the editor in minutes.
+              Your data never leaves your servers.
+            </p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-primary btn-lg" href={to('docs/getting-started/')}>Quick start</a>
+            <a class="btn btn-outline-light btn-lg" href={to('docs/api/external/')}>API reference</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <Image src={logoOnDark} alt="Digital Thread" width={180} />
+          <p>
+            Open platform for governed, multi-partner manufacturing workflows. Developed by Engineering
+            Ingegneria Informatica S.p.A.
+          </p>
+        </div>
+        <div>
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#use-cases">Use cases</a></li>
+            <li><a href="#standards">Standards</a></li>
+            <li><a href={to('docs/feature-status/')}>Feature status</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Documentation</h4>
+          <ul>
+            <li><a href={to('docs/')}>Introduction</a></li>
+            <li><a href={to('docs/architecture/overview/')}>Architecture</a></li>
+            <li><a href={to('docs/governance/classification/')}>Data governance</a></li>
+            <li><a href={to('docs/api/external/')}>API reference</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Project</h4>
+          <ul>
+            <li><a href={repo}>GitHub repository</a></li>
+            <li><a href={`${repo}/issues`}>Issues</a></li>
+            <li><a href={`${repo}/blob/main/LICENSE`}>Licence (AGPL-3.0)</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <FundingNote />
+        <p class="copy">© 2026 Engineering Ingegneria Informatica S.p.A. · Released under the GNU AGPL v3.</p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --navy: #0d1b3e;
+    --navy-2: #132a57;
+    --navy-3: #0a1430;
+    --blue: #1789c4;
+    --blue-dark: #0a76ad;
+    --cyan: #3cc8e6;
+    --cyan-light: #a7e8f5;
+    --ink: #0d1b3e;
+    --ink-2: #3b4a66;
+    --ink-3: #64748b;
+    --line: #dbe3ee;
+    --bg: #ffffff;
+    --bg-alt: #f3f7fb;
+    --radius: 16px;
+    --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+  a {
+    color: var(--blue-dark);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.2;
+    margin: 0;
+    letter-spacing: -0.015em;
+  }
+  .container {
+    width: min(1180px, 100% - 2.5rem);
+    margin-inline: auto;
+  }
+  .skip {
+    position: absolute;
+    left: -999px;
+    top: 0;
+    background: var(--cyan);
+    color: var(--navy);
+    padding: 0.5rem 1rem;
+    z-index: 100;
+  }
+  .skip:focus {
+    left: 1rem;
+  }
+  :focus-visible {
+    outline: 3px solid var(--cyan);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    border: 1.5px solid transparent;
+    transition:
+      background 0.15s,
+      color 0.15s,
+      border-color 0.15s,
+      transform 0.15s;
+    white-space: nowrap;
+  }
+  .btn-lg {
+    padding: 0.8rem 1.35rem;
+    font-size: 1rem;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    color: #04132a;
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+  }
+  .btn-outline-light {
+    color: #eaf6fd;
+    border-color: rgba(167, 232, 245, 0.45);
+  }
+  .btn-outline-light:hover {
+    background: rgba(167, 232, 245, 0.1);
+    border-color: var(--cyan-light);
+  }
+  .btn-ghost {
+    color: var(--ink);
+  }
+  .btn-ghost:hover {
+    background: var(--bg-alt);
+  }
+  .btn-dark {
+    background: var(--navy);
+    color: #fff;
+  }
+  .btn-dark:hover {
+    background: var(--navy-2);
+  }
+
+  /* Navigation */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: saturate(1.4) blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: 64px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 750;
+    font-size: 1.08rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .nav-links {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav-links a {
+    display: block;
+    padding: 0.45rem 0.7rem;
+    border-radius: 8px;
+    color: var(--ink-2);
+    text-decoration: none;
+    font-size: 0.93rem;
+    font-weight: 500;
+  }
+  .nav-links a:hover {
+    color: var(--ink);
+    background: var(--bg-alt);
+  }
+  .nav-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 0.4rem;
+  }
+  @media (max-width: 960px) {
+    .nav nav {
+      display: none;
+    }
+  }
+  @media (max-width: 520px) {
+    .hide-sm {
+      display: none;
+    }
+    .brand span {
+      display: none;
+    }
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(1200px 600px at 85% -10%, #1b4f8a 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #0f5d78 0%, transparent 55%),
+      linear-gradient(160deg, var(--navy) 0%, var(--navy-3) 100%);
+    color: #eaf1fb;
+    padding: clamp(3.5rem, 8vw, 6.5rem) 0 clamp(3.5rem, 7vw, 6rem);
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(167, 232, 245, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(167, 232, 245, 0.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 75%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.02fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+  @media (max-width: 960px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .eyebrow {
+    display: inline-block;
+    margin: 0 0 1.1rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid rgba(167, 232, 245, 0.35);
+    background: rgba(60, 200, 230, 0.08);
+    color: var(--cyan-light);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #fff;
+  }
+  .grad {
+    background: linear-gradient(100deg, var(--cyan) 0%, #7fdcf0 45%, #5aa8ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .lead {
+    margin: 1.35rem 0 0;
+    font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+    color: #c3cee0;
+    max-width: 38rem;
+  }
+  .hero-cta {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .hero-tags {
+    margin: 1.8rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    color: #8a9bb8;
+    font-size: 0.88rem;
+  }
+  .hero-tags li::before {
+    content: '✓';
+    color: var(--cyan);
+    margin-right: 0.4rem;
+    font-weight: 700;
+  }
+  .hero-visual {
+    border-radius: 20px;
+    box-shadow:
+      0 30px 80px -20px rgba(0, 0, 0, 0.6),
+      0 0 0 1px rgba(167, 232, 245, 0.08);
+  }
+
+  /* Stats */
+  .stats {
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .stat {
+    padding: 1.6rem 1rem;
+    display: grid;
+    gap: 0.2rem;
+    text-align: center;
+  }
+  .stat + .stat {
+    border-left: 1px solid var(--line);
+  }
+  .stat-value {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, var(--blue-dark), var(--cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .stat-label {
+    color: var(--ink-3);
+    font-size: 0.9rem;
+  }
+  @media (max-width: 760px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .stat:nth-child(3) {
+      border-left: 0;
+    }
+    .stat:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+  }
+
+  /* Sections */
+  .section {
+    padding: clamp(4rem, 8vw, 6.5rem) 0;
+  }
+  .section-alt {
+    background: var(--bg-alt);
+  }
+  .section-dark {
+    background: linear-gradient(180deg, var(--navy) 0%, var(--navy-3) 100%);
+    color: #eaf1fb;
+  }
+  .section-head {
+    max-width: 46rem;
+    margin-bottom: 2.75rem;
+  }
+  .kicker {
+    margin: 0 0 0.6rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--blue-dark);
+  }
+  .kicker-light {
+    color: var(--cyan);
+  }
+  .section h2 {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+  .section-dark h2 {
+    color: #fff;
+  }
+  .section-lead {
+    margin: 1rem 0 0;
+    color: var(--ink-2);
+    font-size: 1.08rem;
+  }
+  .section-dark .section-lead {
+    color: #c3cee0;
+  }
+  .more {
+    margin: 2rem 0 0;
+    font-weight: 600;
+  }
+  .more a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    text-decoration: none;
+  }
+  .more a:hover {
+    text-decoration: underline;
+  }
+
+  /* Pillars */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+  }
+  @media (max-width: 960px) {
+    .pillars {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .pillars {
+      grid-template-columns: 1fr;
+    }
+  }
+  .pillar {
+    padding: 1.6rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, #fff 0%, #f7fbfe 100%);
+  }
+  .pillar-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--cyan), var(--blue));
+    color: #fff;
+    margin-bottom: 1.1rem;
+    box-shadow: 0 10px 24px -10px rgba(23, 137, 196, 0.7);
+  }
+  .pillar h3 {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+  }
+  .pillar p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.97rem;
+  }
+
+  /* Cards */
+  .cards {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .cards-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  @media (max-width: 960px) {
+    .cards-3 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 600px) {
+    .cards-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+  .card {
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    background: #fff;
+    border: 1px solid var(--line);
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s,
+      border-color 0.2s;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: #b9d9ea;
+    box-shadow: 0 16px 36px -22px rgba(13, 27, 62, 0.45);
+  }
+  .card-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: #e3f5fb;
+    color: var(--blue-dark);
+    margin-bottom: 0.9rem;
+  }
+  .card h3 {
+    font-size: 1.07rem;
+    margin-bottom: 0.4rem;
+  }
+  .card p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+  .card-dark {
+    background: rgba(19, 42, 87, 0.55);
+    border-color: rgba(167, 232, 245, 0.14);
+  }
+  .card-dark:hover {
+    border-color: rgba(167, 232, 245, 0.4);
+    box-shadow: 0 16px 36px -22px rgba(0, 0, 0, 0.8);
+  }
+  .card-dark h3 {
+    color: #fff;
+  }
+  .card-dark p {
+    color: #b6c3d9;
+  }
+  .card-icon-dark {
+    background: rgba(60, 200, 230, 0.14);
+    color: var(--cyan);
+  }
+
+  /* Steps */
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    counter-reset: step;
+  }
+  @media (max-width: 960px) {
+    .steps {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+  }
+  .step {
+    position: relative;
+    padding: 1.5rem 1.4rem;
+    border-radius: var(--radius);
+    background: var(--bg-alt);
+  }
+  .step-num {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: var(--navy);
+    color: var(--cyan);
+    font-weight: 800;
+    margin-bottom: 0.9rem;
+  }
+  .step h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.4rem;
+  }
+  .step p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+
+  /* Standards */
+  .std-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+  @media (max-width: 1020px) {
+    .std-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .std-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .std {
+    padding: 1.3rem 1.3rem 1.4rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--cyan);
+    background: #fff;
+  }
+  .std-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+  .std h3 {
+    font-size: 1.02rem;
+  }
+  .std-support {
+    flex: none;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: #e3f5fb;
+    color: var(--blue-dark);
+  }
+  .std-body {
+    margin: 0.35rem 0 0.6rem !important;
+    font-size: 0.8rem !important;
+    font-weight: 600;
+    color: var(--ink-3) !important;
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  }
+  .std p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-2);
+  }
+
+  /* Architecture */
+  .arch {
+    padding: clamp(1rem, 3vw, 2rem);
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 50px -35px rgba(13, 27, 62, 0.5);
+  }
+  .chips {
+    list-style: none;
+    padding: 0;
+    margin: 1.75rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chips li {
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--line);
+    font-size: 0.85rem;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  /* Projects */
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+  @media (max-width: 800px) {
+    .projects {
+      grid-template-columns: 1fr;
+    }
+  }
+  .project {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .project:hover {
+    border-color: #b9d9ea;
+    box-shadow: 0 16px 36px -22px rgba(13, 27, 62, 0.45);
+  }
+  .project-logo {
+    width: 170px;
+    height: auto;
+    flex: none;
+  }
+  .project h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 1.15rem;
+    margin-bottom: 0.35rem;
+  }
+  .project p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+  .project-cta {
+    border-style: dashed;
+    background: var(--bg-alt);
+  }
+  @media (max-width: 480px) {
+    .project {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  /* CTA */
+  .cta {
+    background: linear-gradient(120deg, var(--navy) 0%, #0f3a66 60%, #0b5c80 100%);
+    color: #eaf1fb;
+    padding: clamp(3rem, 6vw, 4.5rem) 0;
+  }
+  .cta-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .cta h2 {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 800;
+    color: #fff;
+  }
+  .cta p {
+    margin: 0.75rem 0 0;
+    color: #c3cee0;
+    max-width: 38rem;
+  }
+  .cta-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  /* Footer */
+  .footer {
+    background: var(--navy-3);
+    color: #b6c3d9;
+    padding: 3.5rem 0 2rem;
+    font-size: 0.92rem;
+  }
+  .footer a {
+    color: #d7e3f4;
+    text-decoration: none;
+  }
+  .footer a:hover {
+    color: var(--cyan);
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 2rem;
+  }
+  @media (max-width: 800px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .footer-brand p {
+    margin: 1rem 0 0;
+    max-width: 24rem;
+  }
+  .footer h4 {
+    color: #fff;
+    font-size: 0.9rem;
+    margin-bottom: 0.8rem;
+  }
+  .footer ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .footer-bottom {
+    margin-top: 2.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid rgba(167, 232, 245, 0.12);
+    display: grid;
+    gap: 1rem;
+  }
+  .copy {
+    margin: 0;
+    font-size: 0.82rem;
+    color: #8a9bb8;
+  }
+</style>

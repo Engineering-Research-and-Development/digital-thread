@@ -1,0 +1,39 @@
+---
+import EuFlag from './EuFlag.astro'
+
+interface Props {
+  compact?: boolean
+}
+const { compact = false } = Astro.props
+---
+
+<div class:list={['funding', { compact }]}>
+  <EuFlag height={compact ? 28 : 40} class="flag" />
+  <p>
+    <strong>Funded by the European Union.</strong>{' '}
+    Views and opinions expressed are however those of the author(s) only and do not necessarily reflect
+    those of the European Union or the granting authority. Neither the European Union nor the granting
+    authority can be held responsible for them.
+  </p>
+</div>
+
+<style>
+  .funding {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+  }
+  .funding .flag {
+    flex: none;
+    margin-top: 0.15rem;
+  }
+  .funding p {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    opacity: 0.85;
+  }
+  .compact p {
+    font-size: 0.75rem;
+  }
+</style>
