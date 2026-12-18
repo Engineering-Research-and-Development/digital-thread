@@ -7,9 +7,15 @@ import { NestFactory } from '@nestjs/core'
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify'
 import { ValidationPipe, Logger } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
+import { SwaggerModule } from '@nestjs/swagger'
 import { AppModule } from './app.module'
 import { ExtApiModule } from './ext-api/ext-api.module'
+import {
+  GLOBAL_PREFIX,
+  GLOBAL_PREFIX_EXCLUDE,
+  externalApiDocumentConfig,
+  internalApiDocumentConfig,
+} from './openapi'
 import { AllExceptionsFilter } from './common/filters/http-exception.filter'
 
 // ── Last-resort process safety net ──────────────────────────────────────────
@@ -51,7 +57,7 @@ async function bootstrap() {
     credentials: true,
   })
 
-  app.setGlobalPrefix('api/v1', { exclude: ['health', 'readiness'] })
+  app.setGlobalPrefix(GLOBAL_PREFIX, { exclude: GLOBAL_PREFIX_EXCLUDE })
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -62,18 +68,9 @@ async function bootstrap() {
 
   app.useGlobalFilters(new AllExceptionsFilter())
 
-  // OpenAPI / Swagger — full internal API (JWT)
-  // NOTE: the documented operation paths already carry the global `api/v1`
-  // prefix, so we do NOT also declare a `/api/v1` server — doing both makes
-  // Swagger "Try it out" double the prefix (`/api/v1/api/v1/...`). Default
-  // server = the current origin.
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('Digital Thread API')
-    .setDescription('Digital Thread platform — REST API')
-    .setVersion('1.0.0')
-    .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'jwt')
-    .build()
-  const document = SwaggerModule.createDocument(app, swaggerConfig)
+  // OpenAPI / Swagger — full internal API (JWT). Metadata lives in openapi.ts,
+  // shared with scripts/export-openapi.ts.
+  const document = SwaggerModule.createDocument(app, internalApiDocumentConfig())
   SwaggerModule.setup('docs', app, document, {
     swaggerOptions: { persistAuthorization: true },
   })
@@ -81,17 +78,9 @@ async function bootstrap() {
   // Dedicated external API doc — only the API-key-authenticated
   // `/api/v1/ext` surface, secured by the `X-API-Key` header. Linked from the
   // user's Profile page.
-  const extConfig = new DocumentBuilder()
-    .setTitle('Digital Thread — External API')
-    .setDescription(
-      'API-key-authenticated REST API for OPERATOR/OWNER systems to drive their iterations. ' +
-        'Authenticate every request with the `X-API-Key` header (generate the key in your Profile). ' +
-        'All endpoints are scoped to your partner permissions.',
-    )
-    .setVersion('1.0.0')
-    .addApiKey({ type: 'apiKey', in: 'header', name: 'X-API-Key' }, 'apiKey')
-    .build()
-  const extDocument = SwaggerModule.createDocument(app, extConfig, { include: [ExtApiModule] })
+  const extDocument = SwaggerModule.createDocument(app, externalApiDocumentConfig(), {
+    include: [ExtApiModule],
+  })
   SwaggerModule.setup('docs/ext', app, extDocument, {
     swaggerOptions: { persistAuthorization: true },
   })
