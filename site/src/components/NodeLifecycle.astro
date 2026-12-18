@@ -1,0 +1,92 @@
+---
+/** Node runtime states and the transitions between them. */
+const states = [
+  { id: 'IDLE', x: 20, y: 40, color: '#94a3b8' },
+  { id: 'PENDING', x: 230, y: 40, color: '#f59e0b' },
+  { id: 'RUNNING', x: 440, y: 40, color: '#22b8e0' },
+  { id: 'COMPLETED', x: 650, y: 40, color: '#16a34a' },
+  { id: 'SKIPPED', x: 230, y: 190, color: '#64748b' },
+  { id: 'ERROR', x: 440, y: 190, color: '#dc2626' },
+]
+const W = 150
+const H = 52
+---
+
+<svg class="nl" viewBox="0 0 820 270" role="img" aria-labelledby="nl-title">
+  <title id="nl-title">
+    Node lifecycle: IDLE becomes PENDING when all predecessors are done, RUNNING when a partner claims it,
+    and COMPLETED when the partner completes it. A node is SKIPPED when an upstream node failed or a
+    gateway condition is not met, and goes to ERROR when its execution fails.
+  </title>
+  <defs>
+    <marker id="nl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" class="nl-head"></path>
+    </marker>
+  </defs>
+
+  <line x1="172" y1="66" x2="228" y2="66" class="nl-edge" marker-end="url(#nl-arrow)"></line>
+  <text x="200" y="28" text-anchor="middle" class="nl-label">predecessors</text>
+  <text x="200" y="42" text-anchor="middle" class="nl-label">terminal</text>
+
+  <line x1="382" y1="66" x2="438" y2="66" class="nl-edge" marker-end="url(#nl-arrow)"></line>
+  <text x="410" y="35" text-anchor="middle" class="nl-label">claim</text>
+
+  <line x1="592" y1="66" x2="648" y2="66" class="nl-edge" marker-end="url(#nl-arrow)"></line>
+  <text x="620" y="35" text-anchor="middle" class="nl-label">complete</text>
+
+  <path d="M95 94 C 95 150, 150 216, 228 216" class="nl-edge nl-alt" marker-end="url(#nl-arrow)"></path>
+  <text x="40" y="150" class="nl-label">upstream error or</text>
+  <text x="40" y="164" class="nl-label">gateway not satisfied</text>
+
+  <line x1="515" y1="94" x2="515" y2="188" class="nl-edge nl-alt" marker-end="url(#nl-arrow)"></line>
+  <text x="525" y="146" class="nl-label">execution fails</text>
+
+  {
+    states.map((s) => (
+      <g>
+        <rect x={s.x} y={s.y} width={W} height={H} rx="12" class="nl-box" style={`--c:${s.color}`} />
+        <circle cx={s.x + 20} cy={s.y + H / 2} r="6" fill={s.color} />
+        <text x={s.x + 34} y={s.y + H / 2 + 5} class="nl-state">{s.id}</text>
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .nl {
+    --nl-text: var(--sl-color-white, #0d1b3e);
+    --nl-muted: var(--sl-color-gray-3, #4c5d7e);
+    --nl-surface: var(--sl-color-black, #ffffff);
+    width: 100%;
+    height: auto;
+    display: block;
+    font-family: var(--sl-font, system-ui, sans-serif);
+  }
+  .nl-box {
+    fill: var(--nl-surface);
+    stroke: var(--c);
+    stroke-width: 2;
+  }
+  .nl-state {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    fill: var(--nl-text);
+  }
+  .nl-label {
+    font-size: 12px;
+    fill: var(--nl-muted);
+  }
+  .nl-edge {
+    fill: none;
+    stroke: var(--sl-color-accent, #0a76ad);
+    stroke-width: 2;
+  }
+  .nl-alt {
+    stroke: var(--nl-muted);
+    stroke-dasharray: 6 5;
+  }
+  .nl-head {
+    fill: var(--nl-muted);
+  }
+</style>

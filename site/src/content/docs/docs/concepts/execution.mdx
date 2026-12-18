@@ -1,0 +1,89 @@
+---
+title: Execution
+description: How an iteration runs, from the node lifecycle to claiming and completing tasks, gateways, restarts and live updates.
+---
+
+import NodeLifecycle from '../../../../components/NodeLifecycle.astro'
+
+An **iteration** is one run of a workflow version. The workflow engine advances it as partners finish
+their work, and every change is streamed to the browsers that are watching it.
+
+## Starting an iteration
+
+An OWNER or SUPERADMIN starts an iteration from a workflow. The iteration:
+
+1. pins the latest version of the workflow;
+2. records the owner partner and, optionally, the product the run produces evidence for;
+3. sets every node without incoming edges to `PENDING` and writes the first timeline event.
+
+## Node lifecycle
+
+<figure class="dt-figure">
+  <NodeLifecycle />
+  <figcaption>Runtime states of a node and the transitions between them.</figcaption>
+</figure>
+
+| Status | Meaning |
+|---|---|
+| `IDLE` | Waiting for its predecessors. |
+| `PENDING` | Actionable: all predecessors are terminal and the files coming from them are available. |
+| `RUNNING` | Claimed by a responsible partner, who is uploading the deliverables. |
+| `COMPLETED` | All required outputs have files and the partner marked the task as done. |
+| `SKIPPED` | Not executed, because an upstream node failed or a gateway condition was not met. Skips cascade downstream. |
+| `ERROR` | The execution of the node failed. |
+
+## Working on a task
+
+A user of a responsible partner, in the web application or through the
+[External API](../../integration/external-api/):
+
+1. **claims** a `PENDING` task, which moves it to `RUNNING`;
+2. downloads the input files and **uploads** a file to each output. Uploads are checked against the
+   output's accepted file types; their classification comes from the workflow definition;
+3. **completes** the task. Completion is refused while a required output is empty.
+
+When a task completes, the engine records [lineage](../../governance/provenance/) from its inputs to
+its outputs and evaluates every successor:
+
+- a successor waits until **all** its predecessors are terminal;
+- if a predecessor ended in `ERROR`, the successor is skipped;
+- a **gateway** is evaluated immediately by the engine (AND: every input received a file; OR: at
+  least one did). When it passes, it forwards the received files and its successors are evaluated in
+  turn;
+- a **task** becomes `PENDING` with its predecessor inputs resolved.
+
+When every node is terminal, the iteration becomes `COMPLETED`, or `FAILED` if any node ended in
+`ERROR`. On completion the platform generates a manifest of the iteration's files with their SHA-256
+hashes.
+
+## Restarting from a node
+
+When a result has to be redone, an OWNER or SUPERADMIN can **restart** an iteration from a chosen
+node. The restart creates a new iteration linked to the original one: the states and files upstream of
+the chosen node are inherited, everything from that node onwards runs again. The link between the two
+runs is kept in the provenance record.
+
+A SUPERADMIN can also pause and resume a running iteration.
+
+## Live updates
+
+The web application subscribes to an iteration through **Server-Sent Events**. The stream carries:
+
+| Event | When |
+|---|---|
+| `node_status_changed` | A node changes status. |
+| `node_log`, `node_progress` | A node reports log lines or progress. |
+| `timeline_event` | A timeline entry is written. |
+| `iteration_status` | The iteration changes status. |
+| `file_saved` | A file is uploaded to the iteration. |
+| `file_access_requested`, `file_access_decided` | An [access request](../../governance/access-requests/) is filed or decided. |
+
+With several backend instances, events are fanned out through Redis Pub/Sub, so every user sees every
+change whichever instance they are connected to.
+
+## Automatic tasks
+
+The engine includes a handler framework for tasks executed by software instead of people: a handler
+records its identity, version and execution parameters as a provenance agent before it runs. The
+current release ships only a reference handler; production handlers for automatic tasks are on the
+roadmap (see [Feature status](../../feature-status/)).

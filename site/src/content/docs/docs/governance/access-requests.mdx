@@ -1,0 +1,60 @@
+---
+title: Access requests
+description: How users ask for access to files above their clearance, how requests are decided and how grants expire.
+---
+
+import { Steps } from '@astrojs/starlight/components'
+
+When the [access matrix](../classification/) does not let a user read a file, the user can ask for
+access instead of asking for the file by e-mail. The request, the decision and every later download are
+recorded.
+
+## Lifecycle
+
+<Steps>
+
+1. **Request.** The user opens the file in the iteration and asks for access, with a reason (up to
+   1,000 characters). If the user can already read the file, no request is created; if a pending
+   request or an active grant already exists, it is reused.
+
+2. **Notification.** The deciders are notified: a `file_access_requested` event reaches the open
+   pages, and subscribers receive an e-mail or webhook.
+
+3. **Decision.** A SUPERADMIN, or an OWNER of the partner whose product the iteration belongs to,
+   approves or rejects the request with a note. Nobody can decide their own request, and only pending
+   requests can be decided.
+
+4. **Grant.** An approval creates a time-limited grant: by default **168 hours (7 days)**, configurable
+   per decision. While the grant is valid, the requester can read that file whatever its
+   classification.
+
+5. **Expiry.** After the expiry time the grant no longer applies and the requester falls back to the
+   access matrix. A new request is needed to read the file again.
+
+</Steps>
+
+## States
+
+| State | Meaning |
+|---|---|
+| `PENDING` | Waiting for a decision. |
+| `APPROVED` | Granted. The grant applies until its expiry time, which is checked on every read. |
+| `REJECTED` | Refused; no grant. |
+
+## API
+
+| Method | Path | Who |
+|---|---|---|
+| `POST` | `/api/v1/files/{id}/request-access` | Any authenticated user |
+| `GET` | `/api/v1/files/access-requests/mine` | The requester |
+| `GET` | `/api/v1/governance/file-access-requests` | SUPERADMIN, OWNER |
+| `PATCH` | `/api/v1/governance/file-access-requests/{id}/decide` | SUPERADMIN, OWNER |
+
+The decision body is `{ "decision": "APPROVE" | "REJECT", "note": "...", "grantHours": 168 }`.
+
+## Two-person approval
+
+Some governance actions are too sensitive for a single person. They go through an **approval request**
+that needs two `APPROVE` decisions from two different SUPERADMIN or OWNER users; the requester cannot
+approve, and a single rejection is final. The GDPR erasure of a user account follows this procedure
+(see [Audit, retention and GDPR](../audit-retention/#gdpr)).
