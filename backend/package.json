@@ -4,7 +4,7 @@
   "description": "Digital Thread backend — NestJS platform orchestrating composite component lifecycles",
   "author": "Walter D. Vergara",
   "private": true,
-  "license": "AGPL-3.0-only",
+  "license": "Apache-2.0",
   "engines": {
     "node": ">=20"
   },

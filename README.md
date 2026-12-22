@@ -4,7 +4,7 @@
 
 # Digital Thread
 
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Website](https://img.shields.io/badge/Website-documentation-0b6e99.svg)](https://engineering-research-and-development.github.io/digital-thread/)
 
 **Digital Thread** is an open, modular platform for orchestrating the lifecycle of composite
@@ -470,11 +470,14 @@ digital-thread/
 
 Copyright (C) 2026 Walter D. Vergara, Manfredi Pistone, Sabrina Verardi, Cinzia Rubattino (Engineering Ingegneria Informatica S.p.A.)
 
-This program is free software: you can redistribute it and/or modify it under the terms of the
-GNU Affero General Public License as published by the Free Software Foundation, version 3 of
-the License. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
-without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See
-the [LICENSE](LICENSE) file for the full text of the GNU AGPL v3.
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use this project except
+in compliance with the License. You may obtain a copy of the License in the [LICENSE](LICENSE) file
+or at <https://www.apache.org/licenses/LICENSE-2.0>.
+
+Unless required by applicable law or agreed to in writing, software distributed under the License is
+distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+implied. See the License for the specific language governing permissions and limitations under the
+License.
 
 ## Acknowledgments
 
