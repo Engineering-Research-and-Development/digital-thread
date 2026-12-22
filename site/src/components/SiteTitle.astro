@@ -1,0 +1,39 @@
+---
+// Starlight site title followed by the Engineering logo.
+import { Image } from 'astro:assets'
+import Default from '@astrojs/starlight/components/SiteTitle.astro'
+import engOnDark from '../assets/brand/eng-on-dark.png'
+import engOnLight from '../assets/brand/eng-on-light.png'
+---
+
+<div class="dt-title">
+  <Default><slot /></Default>
+  <a class="eng" href="https://www.eng.it/en" rel="noopener">
+    <Image class="light:sl-hidden" src={engOnDark} alt="Engineering" width={90} />
+    <Image class="dark:sl-hidden" src={engOnLight} alt="Engineering" width={90} />
+  </a>
+</div>
+
+<style>
+  .dt-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .eng {
+    display: flex;
+    flex: none;
+    padding-left: 1rem;
+    border-left: 1px solid var(--sl-color-gray-5);
+  }
+  .eng img {
+    width: auto;
+    height: 1.6rem;
+  }
+  @media (max-width: 50rem) {
+    .eng {
+      display: none;
+    }
+  }
+</style>

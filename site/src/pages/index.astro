@@ -1,10 +1,12 @@
 ---
-import '@fontsource-variable/inter'
+import '@fontsource-variable/figtree'
 import { Image } from 'astro:assets'
 import Icon, { type IconName } from '../components/Icon.astro'
 import HeroGraphic from '../components/HeroGraphic.astro'
 import ArchitectureDiagram from '../components/ArchitectureDiagram.astro'
 import FundingNote from '../components/FundingNote.astro'
+import engOnDark from '../assets/brand/eng-on-dark.png'
+import engOnLight from '../assets/brand/eng-on-light.png'
 import logoOnDark from '../assets/brand/logo-on-dark.png'
 import markOnLight from '../assets/brand/mark-on-light.png'
 import { projects } from '../data/projects'
@@ -18,24 +20,20 @@ const title = 'Digital Thread · Governed multi-partner workflows for manufactur
 const description =
   'Open-source platform to design cross-company workflows, run them with partner-scoped permissions, exchange classified files and keep a W3C PROV-O audit trail, with AAS, DTDL and AutomationML interoperability.'
 
-const pillars: { icon: IconName; title: string; text: string }[] = [
+const pillars: { title: string; text: string }[] = [
   {
-    icon: 'workflow',
     title: 'Orchestrate',
     text: 'Model the hand-offs between organisations as a versioned workflow and run each step under the partner responsible for it.',
   },
   {
-    icon: 'shield',
     title: 'Govern',
     text: 'Every file carries one of five classification levels. Access outside the matrix goes through time-limited, audited grants.',
   },
   {
-    icon: 'lineage',
     title: 'Trace',
     text: 'Each output is linked to the inputs, people and software that produced it, exportable as W3C PROV-O.',
   },
   {
-    icon: 'layers',
     title: 'Interoperate',
     text: 'Exchange workflows and executions as Asset Administration Shell, DTDL or AutomationML, and integrate through a REST API.',
   },
@@ -215,17 +213,22 @@ const stats = [
     <meta property="og:description" content={description} />
     <meta property="og:image" content={`${site}${to('og-image.png')}`} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0d1b3e" />
+    <meta name="theme-color" content="#090909" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
 
     <header class="nav" id="top">
-      <div class="container nav-inner">
-        <a class="brand" href={to('')} aria-label="Digital Thread home">
-          <Image src={markOnLight} alt="" height={30} width={Math.round((30 * markOnLight.width) / markOnLight.height)} />
-          <span>Digital Thread</span>
-        </a>
+      <div class="nav-inner">
+        <div class="nav-brands">
+          <a class="brand" href={to('')} aria-label="Digital Thread home">
+            <Image src={markOnLight} alt="" height={36} width={Math.round((36 * markOnLight.width) / markOnLight.height)} />
+            <span>Digital Thread</span>
+          </a>
+          <a class="brand-eng" href="https://www.eng.it/en" rel="noopener">
+            <Image src={engOnLight} alt="Engineering" height={34} width={Math.round((34 * engOnLight.width) / engOnLight.height)} />
+          </a>
+        </div>
         <nav aria-label="Main">
           <ul class="nav-links">
             <li><a href="#features">Features</a></li>
@@ -233,40 +236,40 @@ const stats = [
             <li><a href="#standards">Standards</a></li>
             <li><a href="#architecture">Architecture</a></li>
             <li><a href="#projects">Projects</a></li>
+            <li><a href="#contact">Contact</a></li>
           </ul>
         </nav>
         <div class="nav-actions">
-          <a class="btn btn-ghost" href={to('docs/')}>Docs</a>
-          <a class="btn btn-ghost hide-sm" href={to('docs/api/external/')}>API</a>
-          <a class="btn btn-dark" href={repo}>GitHub</a>
+          <a class="btn btn-outline btn-sm" href={to('docs/')}>Docs</a>
+          <a class="btn btn-primary btn-sm hide-sm" href={repo}>GitHub</a>
         </div>
       </div>
     </header>
 
     <main id="main">
-      <section class="hero">
-        <div class="hero-bg" aria-hidden="true"></div>
-        <div class="container hero-grid">
+      <section class="hero dark dotted" id="overview">
+        <div class="hero-inner">
           <div class="hero-copy">
-            <p class="eyebrow">Open source · self-hosted · AGPL-3.0</p>
-            <h1>
-              One governed thread through every <span class="grad">partner, file and decision</span>
-            </h1>
-            <p class="lead">
-              Digital Thread is an open platform for multi-partner manufacturing workflows. Design the
-              process once, let each organisation execute its own steps, exchange classified files with
-              confidence, and prove where every deliverable came from.
+            <h1>Digital Thread</h1>
+            <p class="hero-subtitle">One governed thread through every partner, file and decision.</p>
+            <p class="section-label">Overview</p>
+            <p>
+              Digital Thread is an open platform for <strong>multi-partner manufacturing workflows</strong>.
+              Design the process once, let each organisation execute its own steps, exchange{' '}
+              <strong>classified files</strong> with confidence, and prove <strong>where every deliverable
+              came from</strong>.
             </p>
-            <div class="hero-cta">
-              <a class="btn btn-primary btn-lg" href={to('docs/')}>
+            <div class="actions">
+              <a class="btn btn-primary" href={to('docs/')}>
                 Read the documentation <Icon name="arrowRight" size={18} />
               </a>
-              <a class="btn btn-outline-light btn-lg" href={repo}>View on GitHub</a>
+              <a class="btn btn-outline-light" href={repo}>View on GitHub</a>
             </div>
-            <ul class="hero-tags" aria-label="Highlights">
-              <li>AAS · DTDL · AutomationML</li>
-              <li>W3C PROV-O</li>
-              <li>REST API + webhooks</li>
+            <ul class="badge-row" aria-label="Highlights">
+              <li><Icon name="check" size={15} /> Open source</li>
+              <li><Icon name="server" size={15} /> Self-hosted</li>
+              <li><Icon name="layers" size={15} /> AAS · DTDL · AutomationML</li>
+              <li><Icon name="lineage" size={15} /> W3C PROV-O</li>
             </ul>
           </div>
           <div class="hero-visual">
@@ -276,7 +279,7 @@ const stats = [
       </section>
 
       <section class="stats" aria-label="Key figures">
-        <div class="container stats-grid">
+        <div class="stats-grid">
           {
             stats.map((s) => (
               <div class="stat">
@@ -288,24 +291,19 @@ const stats = [
         </div>
       </section>
 
-      <section class="section" id="why">
+      <section class="soft" id="why">
         <div class="container">
-          <div class="section-head">
-            <p class="kicker">Why a digital thread</p>
-            <h2>Multi-partner engineering breaks at the hand-offs</h2>
-            <p class="section-lead">
-              Files travel by e-mail and shared drives, nobody can say which input produced which output,
-              and every organisation speaks a different format. Digital Thread turns those hand-offs into
-              a governed, traceable process built on four pillars.
-            </p>
-          </div>
-          <div class="pillars">
+          <p class="section-label">Why a digital thread</p>
+          <h2>Multi-partner engineering breaks at the hand-offs</h2>
+          <p class="section-lead">
+            Files travel by e-mail and shared drives, nobody can say which input produced which output, and
+            every organisation speaks a different format. Digital Thread turns those hand-offs into a
+            governed, traceable process built on four pillars.
+          </p>
+          <div class="levels">
             {
               pillars.map((p) => (
-                <article class="pillar">
-                  <span class="pillar-icon">
-                    <Icon name={p.icon} size={26} />
-                  </span>
+                <article class="level">
                   <h3>{p.title}</h3>
                   <p>{p.text}</p>
                 </article>
@@ -315,22 +313,20 @@ const stats = [
         </div>
       </section>
 
-      <section class="section section-alt" id="features">
+      <section id="features">
         <div class="container">
-          <div class="section-head">
-            <p class="kicker">Features</p>
-            <h2>Everything a cross-company workflow needs</h2>
-            <p class="section-lead">
-              From the editor to the audit trail, the platform covers the full lifecycle of a collaborative
-              process, with the same rules enforced in the user interface and in the API.
-            </p>
-          </div>
-          <div class="cards cards-3">
+          <p class="section-label">Core capabilities</p>
+          <h2>Everything a cross-company workflow needs</h2>
+          <p class="section-lead">
+            From the editor to the audit trail, the platform covers the full lifecycle of a collaborative
+            process, with the same rules enforced in the user interface and in the API.
+          </p>
+          <div class="grid grid-3">
             {
               features.map((f) => (
                 <article class="card">
                   <span class="card-icon">
-                    <Icon name={f.icon} size={22} />
+                    <Icon name={f.icon} size={26} />
                   </span>
                   <h3>{f.title}</h3>
                   <p>{f.text}</p>
@@ -344,17 +340,15 @@ const stats = [
         </div>
       </section>
 
-      <section class="section" id="how">
+      <section class="soft" id="how">
         <div class="container">
-          <div class="section-head">
-            <p class="kicker">How it works</p>
-            <h2>From a drawing to a provable result in four steps</h2>
-          </div>
-          <ol class="steps">
+          <p class="section-label">How it works</p>
+          <h2>From a drawing to a provable result in four steps</h2>
+          <ol class="grid grid-4">
             {
               steps.map((s, i) => (
-                <li class="step">
-                  <span class="step-num">{i + 1}</span>
+                <li class="card card-step">
+                  <span class="card-tag">Step {i + 1}</span>
                   <h3>{s.title}</h3>
                   <p>{s.text}</p>
                 </li>
@@ -364,22 +358,20 @@ const stats = [
         </div>
       </section>
 
-      <section class="section section-dark" id="use-cases">
+      <section class="banner dark dotted" id="use-cases">
         <div class="container">
-          <div class="section-head">
-            <p class="kicker kicker-light">Use cases</p>
-            <h2>Built for value chains where trust is not optional</h2>
-            <p class="section-lead">
-              Designed for composite and aerospace manufacturing, and applicable wherever several
-              organisations contribute to the same product.
-            </p>
-          </div>
-          <div class="cards cards-3">
+          <p class="section-label">Use cases</p>
+          <h2>Built for value chains where trust is not optional</h2>
+          <p class="section-lead">
+            Designed for composite and aerospace manufacturing, and applicable wherever several
+            organisations contribute to the same product.
+          </p>
+          <div class="grid grid-3">
             {
               useCases.map((u) => (
-                <article class="card card-dark">
-                  <span class="card-icon card-icon-dark">
-                    <Icon name={u.icon} size={22} />
+                <article class="card">
+                  <span class="card-icon">
+                    <Icon name={u.icon} size={26} />
                   </span>
                   <h3>{u.title}</h3>
                   <p>{u.text}</p>
@@ -390,29 +382,38 @@ const stats = [
         </div>
       </section>
 
-      <section class="section" id="standards">
+      <section id="standards">
         <div class="container">
-          <div class="section-head">
-            <p class="kicker">Standards</p>
-            <h2>Speaks the languages of Industry 4.0</h2>
-            <p class="section-lead">
-              Interoperability is built in, not bolted on: the same workflow can be exported, validated and
-              imported again through open specifications.
-            </p>
-          </div>
-          <div class="std-grid">
-            {
-              standards.map((s) => (
-                <article class="std">
-                  <div class="std-top">
-                    <h3>{s.name}</h3>
-                    <span class="std-support">{s.support}</span>
-                  </div>
-                  <p class="std-body">{s.body}</p>
-                  <p>{s.text}</p>
-                </article>
-              ))
-            }
+          <p class="section-label">Standards</p>
+          <h2>Speaks the languages of Industry 4.0</h2>
+          <p class="section-lead">
+            Interoperability is built in, not bolted on: the same workflow can be exported, validated and
+            imported again through open specifications.
+          </p>
+          <div class="table-container" tabindex="0" role="region" aria-label="Supported standards">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Standard</th>
+                  <th scope="col">What is covered</th>
+                  <th scope="col">Support</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  standards.map((s) => (
+                    <tr>
+                      <th scope="row">
+                        {s.name}
+                        <span>{s.body}</span>
+                      </th>
+                      <td>{s.text}</td>
+                      <td class="nowrap">{s.support}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
           </div>
           <p class="more">
             <a href={to('docs/standards/')}>How each standard is mapped <Icon name="arrowRight" size={16} /></a>
@@ -420,17 +421,15 @@ const stats = [
         </div>
       </section>
 
-      <section class="section section-alt" id="architecture">
+      <section class="soft" id="architecture">
         <div class="container">
-          <div class="section-head">
-            <p class="kicker">Architecture</p>
-            <h2>A modular backend on proven open-source building blocks</h2>
-            <p class="section-lead">
-              A NestJS API on Fastify with Prisma, a React single-page application with a graph editor, and
-              infrastructure you already know. Everything runs on a laptop with Docker Compose, or SQLite and
-              the local filesystem with no external services at all.
-            </p>
-          </div>
+          <p class="section-label">Architecture</p>
+          <h2>A modular backend on proven open-source building blocks</h2>
+          <p class="section-lead">
+            A NestJS API on Fastify with Prisma, a React single-page application with a graph editor, and
+            infrastructure you already know. Everything runs on a laptop with Docker Compose, or SQLite and
+            the local filesystem with no external services at all.
+          </p>
           <div class="arch">
             <ArchitectureDiagram />
           </div>
@@ -444,19 +443,28 @@ const stats = [
           <p class="more">
             <a href={to('docs/architecture/overview/')}>Explore the architecture <Icon name="arrowRight" size={16} /></a>
           </p>
+          <div class="callout">
+            <h3>Run it on your own infrastructure today</h3>
+            <p>
+              Clone the repository, start the stack with Docker Compose and open the editor in minutes. Your
+              data never leaves your servers.
+            </p>
+            <div class="actions">
+              <a class="btn btn-primary" href={to('docs/getting-started/')}>Quick start</a>
+              <a class="btn btn-outline" href={to('docs/api/external/')}>API reference</a>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section class="section" id="projects">
+      <section id="projects">
         <div class="container">
-          <div class="section-head">
-            <p class="kicker">Projects</p>
-            <h2>Where Digital Thread is used</h2>
-          </div>
+          <p class="section-label">Adopted in</p>
+          <h2>Where Digital Thread is used</h2>
           <div class="projects">
             {
               projects.map((p) => (
-                <a class="project" href={p.url} rel="noopener">
+                <a class="card project" href={p.url} rel="noopener">
                   <Image src={p.logo} alt={`${p.name} logo`} width={320} class="project-logo" />
                   <div>
                     <h3>
@@ -467,9 +475,9 @@ const stats = [
                 </a>
               ))
             }
-            <a class="project project-cta" href={`${repo}/issues`} rel="noopener">
+            <a class="card project" href={`${repo}/issues`} rel="noopener">
               <span class="card-icon">
-                <Icon name="share" size={22} />
+                <Icon name="share" size={26} />
               </span>
               <div>
                 <h3>Using Digital Thread?</h3>
@@ -480,84 +488,101 @@ const stats = [
         </div>
       </section>
 
-      <section class="cta">
-        <div class="container cta-inner">
-          <div>
-            <h2>Run it on your own infrastructure today</h2>
-            <p>
-              Clone the repository, start the stack with Docker Compose and open the editor in minutes.
-              Your data never leaves your servers.
-            </p>
-          </div>
-          <div class="cta-actions">
-            <a class="btn btn-primary btn-lg" href={to('docs/getting-started/')}>Quick start</a>
-            <a class="btn btn-outline-light btn-lg" href={to('docs/api/external/')}>API reference</a>
+      <section class="soft" id="contact">
+        <div class="container">
+          <p class="section-label">Get in touch</p>
+          <h2>Contact &amp; resources</h2>
+          <div class="grid grid-3">
+            <article class="card contact">
+              <span class="card-icon"><Icon name="factory" size={30} /></span>
+              <h3>Organisation</h3>
+              <p>Engineering Ingegneria Informatica S.p.A.</p>
+              <a class="contact-link" href="https://www.eng.it/en" rel="noopener">www.eng.it</a>
+            </article>
+            <article class="card contact">
+              <span class="card-icon"><Icon name="versions" size={30} /></span>
+              <h3>Source code</h3>
+              <p>Explore the codebase, released under AGPL-3.0</p>
+              <a class="btn btn-primary" href={repo}>View on GitHub</a>
+            </article>
+            <article class="card contact">
+              <span class="card-icon"><Icon name="book" size={30} /></span>
+              <h3>Questions and support</h3>
+              <p>Report a problem or ask a question</p>
+              <a class="contact-link" href={`${repo}/issues`}>Open an issue</a>
+            </article>
           </div>
         </div>
       </section>
     </main>
 
-    <footer class="footer">
-      <div class="container footer-grid">
-        <div class="footer-brand">
-          <Image src={logoOnDark} alt="Digital Thread" width={180} />
-          <p>
-            Open platform for governed, multi-partner manufacturing workflows. Developed by Engineering
-            Ingegneria Informatica S.p.A.
-          </p>
+    <footer class="footer dark">
+      <div class="footer-inner">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <div class="footer-logos">
+              <Image src={logoOnDark} alt="Digital Thread" width={140} />
+              <Image src={engOnDark} alt="Engineering" width={120} />
+            </div>
+            <p>
+              Open platform for governed, multi-partner manufacturing workflows. Developed by Engineering
+              Ingegneria Informatica S.p.A.
+            </p>
+          </div>
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="#features">Features</a></li>
+              <li><a href="#use-cases">Use cases</a></li>
+              <li><a href="#standards">Standards</a></li>
+              <li><a href={to('docs/feature-status/')}>Feature status</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Documentation</h2>
+            <ul>
+              <li><a href={to('docs/')}>Introduction</a></li>
+              <li><a href={to('docs/architecture/overview/')}>Architecture</a></li>
+              <li><a href={to('docs/governance/classification/')}>Data governance</a></li>
+              <li><a href={to('docs/api/external/')}>API reference</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Project</h2>
+            <ul>
+              <li><a href={repo}>GitHub repository</a></li>
+              <li><a href={`${repo}/issues`}>Issues</a></li>
+              <li><a href={`${repo}/blob/main/LICENSE`}>Licence (AGPL-3.0)</a></li>
+            </ul>
+          </div>
         </div>
-        <div>
-          <h4>Product</h4>
-          <ul>
-            <li><a href="#features">Features</a></li>
-            <li><a href="#use-cases">Use cases</a></li>
-            <li><a href="#standards">Standards</a></li>
-            <li><a href={to('docs/feature-status/')}>Feature status</a></li>
-          </ul>
+        <div class="footer-bottom">
+          <FundingNote />
+          <p class="copy">© 2026 Engineering Ingegneria Informatica S.p.A. · Released under the GNU AGPL v3.</p>
         </div>
-        <div>
-          <h4>Documentation</h4>
-          <ul>
-            <li><a href={to('docs/')}>Introduction</a></li>
-            <li><a href={to('docs/architecture/overview/')}>Architecture</a></li>
-            <li><a href={to('docs/governance/classification/')}>Data governance</a></li>
-            <li><a href={to('docs/api/external/')}>API reference</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4>Project</h4>
-          <ul>
-            <li><a href={repo}>GitHub repository</a></li>
-            <li><a href={`${repo}/issues`}>Issues</a></li>
-            <li><a href={`${repo}/blob/main/LICENSE`}>Licence (AGPL-3.0)</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="container footer-bottom">
-        <FundingNote />
-        <p class="copy">© 2026 Engineering Ingegneria Informatica S.p.A. · Released under the GNU AGPL v3.</p>
       </div>
     </footer>
   </body>
 </html>
 
 <style is:global>
+  /* Engineering (ENG) visual style: near-black, magenta accent, off-white surfaces. */
   :root {
-    --navy: #0d1b3e;
-    --navy-2: #132a57;
-    --navy-3: #0a1430;
-    --blue: #1789c4;
-    --blue-dark: #0a76ad;
-    --cyan: #3cc8e6;
-    --cyan-light: #a7e8f5;
-    --ink: #0d1b3e;
-    --ink-2: #3b4a66;
-    --ink-3: #64748b;
-    --line: #dbe3ee;
-    --bg: #ffffff;
-    --bg-alt: #f3f7fb;
-    --radius: 16px;
-    --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --primary: #090909;
+    --primary-light: #1f1f1f;
+    --accent: #c51b88;
+    --accent-dark: #9a156a;
+    --accent-light: #d549a0;
+    --accent-pale: #e58cc4;
+    --bg-soft: #f5f5f5;
+    --white: #fcfcfc;
+    --muted: #595959;
+    --border: #e5e5e5;
+    --shadow-sm: rgba(197, 27, 136, 0.08);
+    --shadow-md: rgba(197, 27, 136, 0.15);
+    --grad-accent: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    --grad-dark: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    --font-sans: 'CocoEng', 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
   *,
   *::before,
@@ -568,106 +593,173 @@ const stats = [
     scroll-behavior: smooth;
     scroll-padding-top: 80px;
   }
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-  }
   body {
     margin: 0;
     font-family: var(--font-sans);
-    color: var(--ink);
-    background: var(--bg);
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
+    color: var(--primary);
+    background: var(--white);
+    line-height: 1.7;
   }
   img {
     max-width: 100%;
     height: auto;
   }
-  a {
-    color: var(--blue-dark);
-  }
   h1,
   h2,
   h3,
-  h4 {
-    line-height: 1.2;
+  p,
+  ul,
+  ol {
     margin: 0;
-    letter-spacing: -0.015em;
   }
-  .container {
-    width: min(1180px, 100% - 2.5rem);
-    margin-inline: auto;
+  ul,
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+  h2 {
+    font-size: clamp(1.7rem, 3.2vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  p {
+    color: var(--muted);
+  }
+  a {
+    color: var(--accent);
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent-light);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
   .skip {
     position: absolute;
     left: -999px;
     top: 0;
-    background: var(--cyan);
-    color: var(--navy);
+    background: var(--accent);
+    color: #fff;
     padding: 0.5rem 1rem;
     z-index: 100;
   }
   .skip:focus {
     left: 1rem;
   }
-  :focus-visible {
-    outline: 3px solid var(--cyan);
-    outline-offset: 2px;
-    border-radius: 6px;
+
+  /* Layout */
+  .container {
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: clamp(3.5rem, 7vw, 5rem) 5%;
+  }
+  .soft {
+    background: var(--bg-soft);
+  }
+  .dark {
+    position: relative;
+    background: var(--grad-dark);
+    color: var(--white);
+  }
+  .dark p {
+    color: rgba(252, 252, 252, 0.88);
+  }
+  .dotted::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, rgba(197, 27, 136, 0.22) 1px, transparent 1.5px) 0 0 / 60px 60px;
+    pointer-events: none;
+  }
+  .dotted > * {
+    position: relative;
+  }
+  p.section-label {
+    display: table;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .dark p.section-label {
+    color: var(--accent-light);
+    border-color: var(--accent-light);
+  }
+  .section-lead {
+    margin-top: 1.25rem;
+    max-width: 56rem;
+    font-size: 1.05rem;
+  }
+  .more {
+    margin-top: 2rem;
+    font-weight: 600;
+  }
+  .more a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+  }
+  .more a:hover {
+    border-color: var(--accent);
   }
 
   /* Buttons */
   .btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0.5rem 1rem;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 0.95rem;
-    text-decoration: none;
+    gap: 0.5rem;
+    padding: 0.7rem 1.6rem;
     border: 1.5px solid transparent;
-    transition:
-      background 0.15s,
-      color 0.15s,
-      border-color 0.15s,
-      transform 0.15s;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
     white-space: nowrap;
+    transition: transform 0.3s, box-shadow 0.3s, background 0.3s;
   }
-  .btn-lg {
-    padding: 0.8rem 1.35rem;
-    font-size: 1rem;
+  .btn-sm {
+    padding: 0.35rem 1rem;
+    font-size: 0.9rem;
   }
   .btn-primary {
-    background: linear-gradient(135deg, var(--cyan), var(--blue));
-    color: #04132a;
+    background: var(--grad-accent);
+    background-origin: border-box;
+    color: #fff;
+    box-shadow: 0 4px 12px var(--shadow-md);
   }
   .btn-primary:hover {
-    transform: translateY(-1px);
-    filter: brightness(1.05);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(197, 27, 136, 0.35);
+  }
+  .btn-outline {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn-outline:hover {
+    background: rgba(197, 27, 136, 0.08);
   }
   .btn-outline-light {
-    color: #eaf6fd;
-    border-color: rgba(167, 232, 245, 0.45);
+    border-color: rgba(252, 252, 252, 0.4);
+    color: var(--white);
   }
   .btn-outline-light:hover {
-    background: rgba(167, 232, 245, 0.1);
-    border-color: var(--cyan-light);
+    background: rgba(252, 252, 252, 0.1);
   }
-  .btn-ghost {
-    color: var(--ink);
-  }
-  .btn-ghost:hover {
-    background: var(--bg-alt);
-  }
-  .btn-dark {
-    background: var(--navy);
-    color: #fff;
-  }
-  .btn-dark:hover {
-    background: var(--navy-2);
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
   }
 
   /* Navigation */
@@ -675,630 +767,468 @@ const stats = [
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgba(255, 255, 255, 0.88);
-    backdrop-filter: saturate(1.4) blur(12px);
-    border-bottom: 1px solid var(--line);
+    background: rgba(252, 252, 252, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
   }
   .nav-inner {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 1.5rem;
-    height: 64px;
+    max-width: 1400px;
+    min-height: 76px;
+    margin-inline: auto;
+    padding-inline: 5%;
+  }
+  .nav-brands {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
   }
   .brand {
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    font-weight: 750;
-    font-size: 1.08rem;
-    color: var(--ink);
+    color: var(--primary);
+    font-size: 1.1rem;
+    font-weight: 700;
     text-decoration: none;
+    white-space: nowrap;
+  }
+  .brand img,
+  .brand-eng img {
+    display: block;
+    max-width: none;
+  }
+  .brand-eng {
+    padding-left: 1.1rem;
+    border-left: 1px solid var(--border);
   }
   .nav-links {
     display: flex;
-    gap: 0.25rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
+    gap: 1.6rem;
   }
   .nav-links a {
-    display: block;
-    padding: 0.45rem 0.7rem;
-    border-radius: 8px;
-    color: var(--ink-2);
+    padding-bottom: 2px;
+    border-bottom: 2px solid transparent;
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-decoration: none;
-    font-size: 0.93rem;
-    font-weight: 500;
+    text-transform: uppercase;
+    transition: color 0.3s, border-color 0.3s;
   }
   .nav-links a:hover {
-    color: var(--ink);
-    background: var(--bg-alt);
+    color: var(--accent);
+    border-color: var(--accent);
   }
   .nav-actions {
-    margin-left: auto;
     display: flex;
-    gap: 0.4rem;
-  }
-  @media (max-width: 960px) {
-    .nav nav {
-      display: none;
-    }
-  }
-  @media (max-width: 520px) {
-    .hide-sm {
-      display: none;
-    }
-    .brand span {
-      display: none;
-    }
+    gap: 0.5rem;
   }
 
   /* Hero */
   .hero {
-    position: relative;
-    overflow: hidden;
-    background: radial-gradient(1200px 600px at 85% -10%, #1b4f8a 0%, transparent 60%),
-      radial-gradient(900px 500px at -10% 110%, #0f5d78 0%, transparent 55%),
-      linear-gradient(160deg, var(--navy) 0%, var(--navy-3) 100%);
-    color: #eaf1fb;
-    padding: clamp(3.5rem, 8vw, 6.5rem) 0 clamp(3.5rem, 7vw, 6rem);
+    padding: clamp(3.5rem, 7vw, 5.5rem) 5%;
   }
-  .hero-bg {
-    position: absolute;
-    inset: 0;
-    background-image: linear-gradient(rgba(167, 232, 245, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(167, 232, 245, 0.06) 1px, transparent 1px);
-    background-size: 44px 44px;
-    mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 75%);
-    pointer-events: none;
-  }
-  .hero-grid {
-    position: relative;
+  .hero-inner {
     display: grid;
-    grid-template-columns: 1.02fr 1fr;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     gap: clamp(2rem, 5vw, 4rem);
     align-items: center;
-  }
-  @media (max-width: 960px) {
-    .hero-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-  .eyebrow {
-    display: inline-block;
-    margin: 0 0 1.1rem;
-    padding: 0.3rem 0.8rem;
-    border-radius: 999px;
-    border: 1px solid rgba(167, 232, 245, 0.35);
-    background: rgba(60, 200, 230, 0.08);
-    color: var(--cyan-light);
-    font-size: 0.82rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    max-width: 1300px;
+    margin-inline: auto;
   }
   .hero h1 {
-    font-size: clamp(2.2rem, 4.6vw, 3.6rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    color: #fff;
-  }
-  .grad {
-    background: linear-gradient(100deg, var(--cyan) 0%, #7fdcf0 45%, #5aa8ff 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .lead {
-    margin: 1.35rem 0 0;
-    font-size: clamp(1.05rem, 1.6vw, 1.2rem);
-    color: #c3cee0;
-    max-width: 38rem;
-  }
-  .hero-cta {
-    margin-top: 2rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-  .hero-tags {
-    margin: 1.8rem 0 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
-    color: #8a9bb8;
-    font-size: 0.88rem;
-  }
-  .hero-tags li::before {
-    content: '✓';
-    color: var(--cyan);
-    margin-right: 0.4rem;
+    color: var(--accent-light);
+    font-size: clamp(2.5rem, 5vw, 3.4rem);
     font-weight: 700;
+    line-height: 1.15;
   }
-  .hero-visual {
+  .hero .hero-subtitle {
+    margin: 0.75rem 0 2.25rem;
+    color: var(--white);
+    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+  }
+  .hero strong {
+    color: var(--accent-pale);
+    font-weight: 600;
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 2.25rem;
+  }
+  .badge-row li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.95rem;
+    border: 1px solid rgba(197, 27, 136, 0.55);
     border-radius: 20px;
-    box-shadow:
-      0 30px 80px -20px rgba(0, 0, 0, 0.6),
-      0 0 0 1px rgba(167, 232, 245, 0.08);
+    background: rgba(197, 27, 136, 0.18);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .badge-row svg {
+    color: var(--accent-pale);
   }
 
-  /* Stats */
+  /* Key figures */
   .stats {
-    border-bottom: 1px solid var(--line);
-    background: var(--bg);
+    border-bottom: 1px solid var(--border);
   }
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
+    max-width: 1200px;
+    margin-inline: auto;
   }
   .stat {
-    padding: 1.6rem 1rem;
     display: grid;
-    gap: 0.2rem;
+    align-content: start;
+    padding: 1.5rem 1rem;
     text-align: center;
   }
-  .stat + .stat {
-    border-left: 1px solid var(--line);
-  }
   .stat-value {
+    color: var(--accent);
     font-size: 2rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    background: linear-gradient(135deg, var(--blue-dark), var(--cyan));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    font-weight: 700;
+    line-height: 1.3;
   }
   .stat-label {
-    color: var(--ink-3);
+    color: var(--muted);
     font-size: 0.9rem;
   }
-  @media (max-width: 760px) {
-    .stats-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .stat:nth-child(3) {
-      border-left: 0;
-    }
-    .stat:nth-child(n + 3) {
-      border-top: 1px solid var(--line);
-    }
-  }
 
-  /* Sections */
-  .section {
-    padding: clamp(4rem, 8vw, 6.5rem) 0;
-  }
-  .section-alt {
-    background: var(--bg-alt);
-  }
-  .section-dark {
-    background: linear-gradient(180deg, var(--navy) 0%, var(--navy-3) 100%);
-    color: #eaf1fb;
-  }
-  .section-head {
-    max-width: 46rem;
-    margin-bottom: 2.75rem;
-  }
-  .kicker {
-    margin: 0 0 0.6rem;
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--blue-dark);
-  }
-  .kicker-light {
-    color: var(--cyan);
-  }
-  .section h2 {
-    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
-    font-weight: 800;
-    letter-spacing: -0.025em;
-  }
-  .section-dark h2 {
-    color: #fff;
-  }
-  .section-lead {
-    margin: 1rem 0 0;
-    color: var(--ink-2);
-    font-size: 1.08rem;
-  }
-  .section-dark .section-lead {
-    color: #c3cee0;
-  }
-  .more {
-    margin: 2rem 0 0;
-    font-weight: 600;
-  }
-  .more a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    text-decoration: none;
-  }
-  .more a:hover {
-    text-decoration: underline;
-  }
-
-  /* Pillars */
-  .pillars {
+  /* Vertical timeline */
+  .levels {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.25rem;
+    gap: 2rem;
+    margin-top: 2.5rem;
+    padding-left: 2.25rem;
+    border-left: 4px solid var(--accent);
   }
-  @media (max-width: 960px) {
-    .pillars {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (max-width: 560px) {
-    .pillars {
-      grid-template-columns: 1fr;
-    }
-  }
-  .pillar {
-    padding: 1.6rem;
-    border-radius: var(--radius);
-    border: 1px solid var(--line);
-    background: linear-gradient(180deg, #fff 0%, #f7fbfe 100%);
-  }
-  .pillar-icon {
-    display: inline-grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, var(--cyan), var(--blue));
-    color: #fff;
-    margin-bottom: 1.1rem;
-    box-shadow: 0 10px 24px -10px rgba(23, 137, 196, 0.7);
-  }
-  .pillar h3 {
-    font-size: 1.2rem;
-    margin-bottom: 0.5rem;
-  }
-  .pillar p {
-    margin: 0;
-    color: var(--ink-2);
-    font-size: 0.97rem;
+  .level p {
+    margin-top: 0.4rem;
+    max-width: 52rem;
   }
 
   /* Cards */
-  .cards {
+  .grid {
     display: grid;
-    gap: 1.1rem;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
   }
-  .cards-3 {
+  .grid-3 {
     grid-template-columns: repeat(3, 1fr);
   }
-  @media (max-width: 960px) {
-    .cards-3 {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (max-width: 600px) {
-    .cards-3 {
-      grid-template-columns: 1fr;
-    }
+  .grid-4 {
+    grid-template-columns: repeat(4, 1fr);
   }
   .card {
-    padding: 1.5rem;
-    border-radius: var(--radius);
-    background: #fff;
-    border: 1px solid var(--line);
-    transition:
-      transform 0.2s,
-      box-shadow 0.2s,
-      border-color 0.2s;
+    padding: 2rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--white);
+    box-shadow: 0 2px 8px var(--shadow-sm);
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
   }
   .card:hover {
-    transform: translateY(-2px);
-    border-color: #b9d9ea;
-    box-shadow: 0 16px 36px -22px rgba(13, 27, 62, 0.45);
+    transform: translateY(-4px);
+    border-color: var(--accent-light);
+    box-shadow: 0 12px 32px var(--shadow-md);
+  }
+  .card p {
+    margin-top: 0.6rem;
+    font-size: 0.97rem;
+  }
+  .card-step {
+    padding: 1.75rem;
+    border-radius: 8px;
+  }
+  .card-tag {
+    display: block;
+    margin-bottom: 0.7rem;
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
   .card-icon {
     display: inline-grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 11px;
-    background: #e3f5fb;
-    color: var(--blue-dark);
-    margin-bottom: 0.9rem;
-  }
-  .card h3 {
-    font-size: 1.07rem;
-    margin-bottom: 0.4rem;
-  }
-  .card p {
-    margin: 0;
-    color: var(--ink-2);
-    font-size: 0.95rem;
-  }
-  .card-dark {
-    background: rgba(19, 42, 87, 0.55);
-    border-color: rgba(167, 232, 245, 0.14);
-  }
-  .card-dark:hover {
-    border-color: rgba(167, 232, 245, 0.4);
-    box-shadow: 0 16px 36px -22px rgba(0, 0, 0, 0.8);
-  }
-  .card-dark h3 {
-    color: #fff;
-  }
-  .card-dark p {
-    color: #b6c3d9;
-  }
-  .card-icon-dark {
-    background: rgba(60, 200, 230, 0.14);
-    color: var(--cyan);
-  }
-
-  /* Steps */
-  .steps {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.25rem;
-    counter-reset: step;
-  }
-  @media (max-width: 960px) {
-    .steps {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (max-width: 560px) {
-    .steps {
-      grid-template-columns: 1fr;
-    }
-  }
-  .step {
-    position: relative;
-    padding: 1.5rem 1.4rem;
-    border-radius: var(--radius);
-    background: var(--bg-alt);
-  }
-  .step-num {
-    display: inline-grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 999px;
-    background: var(--navy);
-    color: var(--cyan);
-    font-weight: 800;
-    margin-bottom: 0.9rem;
-  }
-  .step h3 {
-    font-size: 1.15rem;
-    margin-bottom: 0.4rem;
-  }
-  .step p {
-    margin: 0;
-    color: var(--ink-2);
-    font-size: 0.95rem;
-  }
-
-  /* Standards */
-  .std-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
-  }
-  @media (max-width: 1020px) {
-    .std-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (max-width: 560px) {
-    .std-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-  .std {
-    padding: 1.3rem 1.3rem 1.4rem;
-    border-radius: var(--radius);
-    border: 1px solid var(--line);
-    border-top: 3px solid var(--cyan);
-    background: #fff;
-  }
-  .std-top {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem;
-    align-items: flex-start;
-  }
-  .std h3 {
-    font-size: 1.02rem;
-  }
-  .std-support {
     flex: none;
-    font-size: 0.72rem;
-    font-weight: 700;
-    padding: 0.15rem 0.5rem;
-    border-radius: 999px;
-    background: #e3f5fb;
-    color: var(--blue-dark);
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    margin-bottom: 1.25rem;
+    border: 1px solid var(--accent-light);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #fce6f3 0%, #fad4eb 100%);
+    color: var(--accent-dark);
   }
-  .std-body {
-    margin: 0.35rem 0 0.6rem !important;
-    font-size: 0.8rem !important;
+  .dark .card {
+    border-color: rgba(252, 252, 252, 0.14);
+    background: rgba(252, 252, 252, 0.05);
+    box-shadow: none;
+  }
+  .dark .card:hover {
+    border-color: var(--accent-light);
+  }
+  .dark .card-icon {
+    background: rgba(197, 27, 136, 0.18);
+    color: var(--accent-pale);
+  }
+  .banner {
+    background: linear-gradient(135deg, var(--primary) 0%, #1a0a12 100%);
+    border-block: 3px solid var(--accent);
+  }
+
+  /* Table */
+  .table-container {
+    margin-top: 2.25rem;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  thead tr {
+    background: var(--grad-dark);
+  }
+  thead th {
+    padding: 1rem 1.5rem;
+    color: var(--white);
+    font-size: 0.85rem;
     font-weight: 600;
-    color: var(--ink-3) !important;
-    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
-  .std p {
-    margin: 0;
-    font-size: 0.9rem;
-    color: var(--ink-2);
+  tbody th,
+  tbody td {
+    padding: 1.1rem 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.95rem;
+  }
+  tbody th {
+    width: 34%;
+    color: var(--accent-dark);
+    font-weight: 600;
+  }
+  tbody th span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 400;
+  }
+  tbody td {
+    color: var(--muted);
+  }
+  tbody tr:hover {
+    background: var(--bg-soft);
+  }
+  .nowrap {
+    white-space: nowrap;
   }
 
   /* Architecture */
   .arch {
-    padding: clamp(1rem, 3vw, 2rem);
-    border-radius: 20px;
-    background: #fff;
-    border: 1px solid var(--line);
-    box-shadow: 0 20px 50px -35px rgba(13, 27, 62, 0.5);
+    margin-top: 2.5rem;
+    padding: clamp(0.75rem, 3vw, 2rem);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--white);
+    box-shadow: 0 2px 8px var(--shadow-sm);
   }
   .chips {
-    list-style: none;
-    padding: 0;
-    margin: 1.75rem 0 0;
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+    margin-top: 1.75rem;
   }
   .chips li {
-    padding: 0.3rem 0.75rem;
-    border-radius: 999px;
-    background: #fff;
-    border: 1px solid var(--line);
+    padding: 0.2rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--white);
+    color: var(--muted);
     font-size: 0.85rem;
-    color: var(--ink-2);
     font-weight: 500;
   }
+  .callout {
+    margin-top: 3rem;
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(197, 27, 136, 0.06) 0%, rgba(197, 27, 136, 0.12) 100%);
+  }
+  .callout h3 {
+    color: var(--accent-dark);
+    font-size: 1.5rem;
+  }
+  .callout p {
+    margin-top: 0.6rem;
+  }
 
-  /* Projects */
+  /* Projects and contact */
   .projects {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 1.25rem;
-  }
-  @media (max-width: 800px) {
-    .projects {
-      grid-template-columns: 1fr;
-    }
+    gap: 1.5rem;
+    margin-top: 2.5rem;
   }
   .project {
     display: flex;
-    gap: 1.5rem;
     align-items: center;
-    padding: 1.5rem;
-    border-radius: var(--radius);
-    border: 1px solid var(--line);
-    background: #fff;
+    gap: 1.5rem;
     color: inherit;
     text-decoration: none;
-    transition:
-      border-color 0.2s,
-      box-shadow 0.2s;
   }
-  .project:hover {
-    border-color: #b9d9ea;
-    box-shadow: 0 16px 36px -22px rgba(13, 27, 62, 0.45);
+  .project .card-icon {
+    margin: 0;
   }
   .project-logo {
-    width: 170px;
-    height: auto;
     flex: none;
+    width: 170px;
   }
-  .project h3 {
+  .project h3 svg {
+    color: var(--accent);
+  }
+  .contact {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 0.4rem;
-    font-size: 1.15rem;
-    margin-bottom: 0.35rem;
+    text-align: center;
   }
-  .project p {
-    margin: 0;
-    color: var(--ink-2);
-    font-size: 0.95rem;
+  .contact .card-icon {
+    width: 70px;
+    height: 70px;
+    border-width: 2px;
+    border-radius: 50%;
   }
-  .project-cta {
-    border-style: dashed;
-    background: var(--bg-alt);
+  .contact p {
+    margin-bottom: 1.1rem;
   }
-  @media (max-width: 480px) {
-    .project {
-      flex-direction: column;
-      align-items: flex-start;
-    }
+  .contact > a {
+    margin-top: auto;
   }
-
-  /* CTA */
-  .cta {
-    background: linear-gradient(120deg, var(--navy) 0%, #0f3a66 60%, #0b5c80 100%);
-    color: #eaf1fb;
-    padding: clamp(3rem, 6vw, 4.5rem) 0;
+  .contact-link {
+    padding-block: 0.7rem;
+    font-weight: 600;
+    text-decoration: none;
   }
-  .cta-inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2rem;
-    flex-wrap: wrap;
-  }
-  .cta h2 {
-    font-size: clamp(1.6rem, 3vw, 2.2rem);
-    font-weight: 800;
-    color: #fff;
-  }
-  .cta p {
-    margin: 0.75rem 0 0;
-    color: #c3cee0;
-    max-width: 38rem;
-  }
-  .cta-actions {
-    display: flex;
-    gap: 0.75rem;
-    flex-wrap: wrap;
+  .contact-link:hover {
+    color: var(--accent-dark);
+    text-decoration: underline;
   }
 
   /* Footer */
   .footer {
-    background: var(--navy-3);
-    color: #b6c3d9;
-    padding: 3.5rem 0 2rem;
+    padding: 3.5rem 5% 2rem;
+    border-top: 3px solid var(--accent);
     font-size: 0.92rem;
   }
-  .footer a {
-    color: #d7e3f4;
-    text-decoration: none;
-  }
-  .footer a:hover {
-    color: var(--cyan);
+  .footer-inner {
+    max-width: 1200px;
+    margin-inline: auto;
   }
   .footer-grid {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr 1fr;
     gap: 2rem;
   }
-  @media (max-width: 800px) {
-    .footer-grid {
-      grid-template-columns: 1fr 1fr;
-    }
+  .footer-logos {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
   }
   .footer-brand p {
-    margin: 1rem 0 0;
-    max-width: 24rem;
+    margin-top: 1rem;
+    max-width: 25rem;
   }
-  .footer h4 {
-    color: #fff;
-    font-size: 0.9rem;
+  .footer h2 {
     margin-bottom: 0.8rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
-  .footer ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0.45rem;
+  .footer li + li {
+    margin-top: 0.4rem;
+  }
+  .footer a {
+    color: rgba(252, 252, 252, 0.88);
+    text-decoration: none;
+  }
+  .footer a:hover {
+    color: var(--accent-pale);
   }
   .footer-bottom {
-    margin-top: 2.5rem;
-    padding-top: 1.75rem;
-    border-top: 1px solid rgba(167, 232, 245, 0.12);
     display: grid;
     gap: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid rgba(252, 252, 252, 0.15);
   }
-  .copy {
-    margin: 0;
+  .footer .copy {
     font-size: 0.82rem;
-    color: #8a9bb8;
+    color: rgba(252, 252, 252, 0.65);
+  }
+
+  @media (max-width: 1140px) {
+    .nav nav {
+      display: none;
+    }
+  }
+  @media (max-width: 960px) {
+    .hero-inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .grid-3,
+    .grid-4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 760px) {
+    .stats-grid,
+    .footer-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .footer-brand {
+      grid-column: 1 / -1;
+    }
+    .projects,
+    .grid-3,
+    .grid-4 {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .hide-sm,
+    .brand span {
+      display: none;
+    }
+    .project {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    .btn,
+    .card {
+      transition: none;
+    }
   }
 </style>

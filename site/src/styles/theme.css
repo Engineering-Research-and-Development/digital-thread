@@ -1,40 +1,50 @@
-/* Digital Thread brand colours, taken from the logo (cyan → blue gradient, navy wordmark). */
+/* Engineering (ENG) visual style: near-black, magenta accent, off-white surfaces. CocoEng is the
+   corporate typeface: it is used when installed and never shipped; Figtree is the web fallback. */
 :root {
-  --dt-navy: #0d1b3e;
-  --dt-navy-2: #132a57;
-  --dt-blue: #1789c4;
-  --dt-cyan: #3cc8e6;
-  --dt-cyan-light: #a7e8f5;
-
-  --sl-font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sl-font: 'CocoEng', 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Dark theme (Starlight default) */
-  --sl-color-accent-low: #0b2e45;
-  --sl-color-accent: #2bb4e0;
-  --sl-color-accent-high: #c4f0fb;
-  --sl-color-white: #ffffff;
-  --sl-color-gray-1: #eaf1fb;
-  --sl-color-gray-2: #c3cee0;
-  --sl-color-gray-3: #8a9bb8;
-  --sl-color-gray-4: #556687;
-  --sl-color-gray-5: #344565;
-  --sl-color-gray-6: #1b2a48;
-  --sl-color-black: #0b1630;
+  --sl-color-accent-low: #3d0a2b;
+  --sl-color-accent: #c51b88;
+  --sl-color-accent-high: #f0a3d2;
+  --sl-color-white: #fcfcfc;
+  --sl-color-gray-1: #ededed;
+  --sl-color-gray-2: #c8c8c8;
+  --sl-color-gray-3: #9a9a9a;
+  --sl-color-gray-4: #5c5c5c;
+  --sl-color-gray-5: #383838;
+  --sl-color-gray-6: #1f1f1f;
+  --sl-color-black: #090909;
 }
 
 :root[data-theme='light'] {
-  --sl-color-accent-low: #d3f1fa;
-  --sl-color-accent: #0a76ad;
-  --sl-color-accent-high: #0b3552;
-  --sl-color-white: #0d1b3e;
-  --sl-color-gray-1: #182746;
-  --sl-color-gray-2: #2b3b5c;
-  --sl-color-gray-3: #4c5d7e;
-  --sl-color-gray-4: #7f8ea9;
-  --sl-color-gray-5: #c0cada;
-  --sl-color-gray-6: #e8eef6;
-  --sl-color-gray-7: #f4f7fb;
-  --sl-color-black: #ffffff;
+  --sl-color-accent-low: #fce6f3;
+  --sl-color-accent: #c51b88;
+  --sl-color-accent-high: #9a156a;
+  --sl-color-white: #090909;
+  --sl-color-gray-1: #1f1f1f;
+  --sl-color-gray-2: #333333;
+  --sl-color-gray-3: #595959;
+  --sl-color-gray-4: #8a8a8a;
+  --sl-color-gray-5: #cccccc;
+  --sl-color-gray-6: #ededed;
+  --sl-color-gray-7: #f5f5f5;
+  --sl-color-black: #fcfcfc;
+}
+
+/* Page header with the magenta rule of the landing page footer and banners */
+.page > header.header {
+  border-bottom: 2px solid #c51b88;
+}
+
+/* Tables: black header row, as on the landing page */
+.sl-markdown-content table:not(:where(.not-content *)) th {
+  background: #090909;
+  color: #fcfcfc;
+  padding-inline: 1rem;
+}
+.sl-markdown-content table:not(:where(.not-content *)) td {
+  padding-inline: 1rem;
 }
 
 /* Header logo: the infinity mark next to the site title */

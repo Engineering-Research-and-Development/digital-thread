@@ -11,8 +11,8 @@ website"); this file describes where the content lives.
 | `src/content/docs/docs/` | Documentation pages (Markdown / MDX), one folder per sidebar section. |
 | `astro.config.mjs` | Site URL and base path, sidebar, theme, OpenAPI plugin. |
 | `src/data/projects.ts` | Projects shown in "Where Digital Thread is used". |
-| `src/components/` | Diagrams (architecture, node lifecycle), hero graphic, icons, footer, EU funding note. |
-| `src/styles/theme.css` | Brand colours and shared styles of the documentation. |
+| `src/components/` | Diagrams (architecture, node lifecycle), hero graphic, icons, site title, footer, EU funding note. |
+| `src/styles/theme.css` | Engineering (ENG) colours and shared styles of the documentation; the landing page defines the same palette in `index.astro`. |
 | `public/openapi/ext-api.json` | OpenAPI document of the External API, generated from the backend. |
 
 ## Rules for content

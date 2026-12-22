@@ -34,8 +34,9 @@ export default defineConfig({
       ],
       social: [{ icon: 'github', label: 'GitHub', href: repo }],
       editLink: { baseUrl: `${repo}/edit/main/site/` },
-      customCss: ['@fontsource-variable/inter', './src/styles/theme.css'],
+      customCss: ['@fontsource-variable/figtree', './src/styles/theme.css'],
       components: {
+        SiteTitle: './src/components/SiteTitle.astro',
         Footer: './src/components/DocsFooter.astro',
       },
       plugins: [
